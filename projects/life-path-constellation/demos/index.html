@@ -348,7 +348,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}queue
 /* Accounts, cloud saves and files (Supabase). Paste your project URL and publishable key to turn them on.
    The publishable (anon) key is safe in a web page: row-level security lets each person reach only their own rows and files.
    Never put the secret or service_role key here. Setup steps: ../supabase/SETUP.md */
-const SUPABASE_URL="";
+const SUPABASE_URL="https://swbseqegzydzqoayohxj.supabase.co";
 const SUPABASE_KEY="sb_publishable_XHv9aw932iaYwLiZBPWYtA_3rgyGZ_Q";
 const SUPABASE_JS="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js",SUPABASE_SRI="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV";
 const BUCKET="lifepath-files",MAX_FILE=10*1024*1024,OWNER=KEY+"-owner",configured=!!(SUPABASE_URL&&SUPABASE_KEY);
