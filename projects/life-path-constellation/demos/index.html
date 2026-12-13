@@ -108,7 +108,7 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
   </section>
   <section class="band end">
     <h2>Where are you now?</h2>
-    <p>Your entries stay in your browser.</p>
+    <p id="privacyLine">Your entries stay in your browser.</p>
     <div class="cta"><button class="primary" data-go="map">Map your path</button><button data-go="blank">Start with a blank map</button></div>
     <p class="muted" style="margin-top:40px">Designed and built solo.</p>
   </section>
@@ -132,10 +132,12 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
     <button data-view="reflect">Check-in</button>
     <button data-view="insights">Insights</button>
     <button data-view="table">Table</button>
+    <button data-view="files">Files</button>
     <button data-view="data">Data</button>
   </nav>
+  <button id="acctBtn" hidden>Sign in</button>
 </header>
-<div class="xp"><span class="muted">Overall</span><div class="track"><i id="xpFill"></i></div><span class="muted" id="xpText"></span></div>
+<div class="xp"><span class="muted">Overall</span><div class="track"><i id="xpFill"></i></div><span class="muted" id="xpText"></span><span class="muted" id="sync" role="status"></span></div>
 
 <style>
 #map{width:100%;height:auto;display:block}
@@ -222,10 +224,36 @@ th{color:var(--mut);font-size:12px}
 
 <section data-panel="table" class="card scroll" hidden><table id="all"></table></section>
 
+<style>
+.dlg{background:var(--s1);color:var(--tx);border:1px solid var(--line);border-radius:14px;width:min(380px,92vw);padding:20px}
+.dlg::backdrop{background:#000a}
+.dlg label{display:block;margin:10px 0 4px}
+.dlg input{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.link{background:none;border:0;padding:0;color:var(--gold);text-decoration:underline;font-size:13px}
+.wide{max-width:none;width:100%;font-size:14px;padding:7px 8px;margin-bottom:4px}
+#sync{white-space:nowrap}
+</style>
+<section data-panel="files" class="halves" hidden>
+  <div class="card">
+    <h2>Add a file</h2>
+    <p class="muted">Photos, vision boards, journal pages, PDFs or voice notes, up to 10 MB each. Only you can open them.</p>
+    <form id="upForm" hidden>
+      <input type="file" id="upFile" accept="image/*,application/pdf,text/plain,text/markdown,.md,audio/*" required>
+      <label class="muted" for="upGoal" style="display:block;margin-top:12px">Tie it to a goal (optional)</label>
+      <select id="upGoal" class="vsel wide"></select>
+      <label class="muted" for="upNote" style="display:block;margin-top:8px">Note (optional)</label>
+      <input type="text" id="upNote" maxlength="300">
+      <p><button class="primary" type="submit" id="upBtn">Upload</button> <span class="muted" id="upMsg" role="status"></span></p>
+    </form>
+    <div id="filesGate"></div>
+  </div>
+  <div class="card"><h2>Your files</h2><div id="fileList"></div></div>
+</section>
+
 <section data-panel="data" class="halves" hidden>
   <div class="card">
     <h2>Back up and restore</h2>
-    <p class="muted">Your changes save automatically in this browser. Keep a backup to move between devices. Save files from the earlier constellation map load here too.</p>
+    <p class="muted"><span id="dataLine">Your changes save automatically in this browser.</span> Keep a backup to move between devices. Save files from the earlier constellation map load here too.</p>
     <div class="row"><button id="copyBtn">Copy backup</button><button id="dlBtn">Download file</button><button id="fileBtn">Choose file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
     <p><textarea id="box" rows="7" placeholder="Paste a backup here, then press Restore"></textarea></p>
     <div class="row"><button class="primary" id="restoreBtn">Restore</button><span class="muted" id="msg" role="status"></span></div>
@@ -240,8 +268,9 @@ th{color:var(--mut);font-size:12px}
 
 <dialog id="ask" style="background:var(--s1);color:var(--tx);border:1px solid var(--line);border-radius:14px;max-width:340px">
   <p id="askText"></p>
-  <form method="dialog" style="display:flex;gap:8px;justify-content:flex-end"><button value="no">Cancel</button><button class="primary" value="yes">Replace</button></form>
+  <form method="dialog" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button value="no" id="askNo">Cancel</button><button class="primary" value="yes" id="askYes">Replace</button></form>
 </dialog>
+<dialog id="acct" class="dlg" aria-labelledby="acctTitle"><div id="acctBody"></div></dialog>
 </div>
 
 <script>
@@ -314,7 +343,28 @@ function parse(d){
 
 let S=fresh(false), sel={p:"spirituality",h:"now"}, vsel="trust";
 try{const saved=parse(JSON.parse(localStorage.getItem(KEY)));if(saved)S=saved;}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}queuePush();}
+
+/* Accounts, cloud saves and files (Supabase). Paste your project URL and publishable key to turn them on.
+   The publishable (anon) key is safe in a web page: row-level security lets each person reach only their own rows and files.
+   Never put the secret or service_role key here. Setup steps: ../supabase/SETUP.md */
+const SUPABASE_URL="https://swbseqegzydzqoayohxj.supabase.co";
+const SUPABASE_KEY="sb_publishable_XHv9aw932iaYwLiZBPWYtA_3rgyGZ_Q";
+const SUPABASE_JS="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js",SUPABASE_SRI="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV";
+const BUCKET="lifepath-files",MAX_FILE=10*1024*1024,OWNER=KEY+"-owner",configured=!!(SUPABASE_URL&&SUPABASE_KEY);
+let sb=null,user=null,pushT=null,pushing=false,syncing=false,cloudAt="",files=[];
+function setSync(text){$("sync").textContent=text;}
+function queuePush(){if(!user||syncing)return;setSync("Saving…");clearTimeout(pushT);pushT=setTimeout(push,700);}
+async function push(){
+  clearTimeout(pushT);pushT=null;if(!user)return;pushing=true;
+  const {data,error}=await sb.from("life_maps").upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()}).select("updated_at").single();
+  pushing=false;
+  if(error){setSync("Couldn't reach your account. Saved in this browser.");return;}
+  cloudAt=data.updated_at;setSync("Saved to your account");
+}
+async function fetchMap(){return sb.from("life_maps").select("data,updated_at").eq("user_id",user.id).maybeSingle();}
+function load(next){syncing=true;replace(next);syncing=false;setSync("Saved to your account");}
+function mark(){try{localStorage.setItem(OWNER,user.id);}catch(e){}}
 
 const count=list=>[list.filter(g=>g.done).length,list.length];
 const pillarCount=id=>count(H.flatMap(h=>S.goals[id][h]));
@@ -331,6 +381,8 @@ function goalItem(p,h,g,opts){
     if(on)S.focus=S.focus.filter(x=>x!==g.id);else if(S.focus.length<3)S.focus.push(g.id);else{star.textContent="3 max";return;}commit();}});
   star.setAttribute("aria-pressed",on);star.setAttribute("aria-label",(on?"Unfocus: ":"Focus: ")+g.text);
   li.append(star);
+  const nf=files.filter(f=>f.goal_id===g.id).length;
+  if(nf)li.append(el("button",{className:"quiet",textContent:"📎"+nf,title:nf+" file"+(nf>1?"s":""),ariaLabel:nf+" files for: "+g.text,onclick:()=>{location.hash="files";show();}}));
   if(opts&&opts.del){
     const s=el("select",{className:"vsel",ariaLabel:"Virtue for: "+g.text,onchange:()=>{g.v=s.value;commit();}},el("option",{value:"",textContent:"Virtue…"}),...V.map(v=>el("option",{value:v[0],textContent:v[1]})));
     s.value=g.v||"";li.append(s);
@@ -472,16 +524,16 @@ function buildNames(){
 }
 
 function render(){
-  drawMap();drawDetail();drawCompass();drawVirtue();drawFocus();drawReflect();drawInsights();drawTable();
+  drawMap();drawDetail();drawCompass();drawVirtue();drawFocus();drawReflect();drawInsights();drawTable();drawFiles();
   const [d,t]=count(P.flatMap(([id])=>H.flatMap(h=>S.goals[id][h])));
   $("xpFill").style.width=pct([d,t])+"%";$("xpText").textContent=d+" / "+t+" goals";
 }
 function commit(){save();render();}
 function replace(next){S=next;buildRates();buildNames();commit();}
-function confirmThen(text,fn){const d=$("ask");$("askText").textContent=text;d.returnValue="no";d.onclose=()=>{if(d.returnValue==="yes")fn();};d.showModal();}
+function confirmThen(text,fn,yes,no,onNo){const d=$("ask");$("askText").textContent=text;$("askYes").textContent=yes||"Replace";$("askNo").textContent=no||"Cancel";d.returnValue="no";d.onclose=()=>{if(d.returnValue==="yes")fn();else if(onNo)onNo();};d.showModal();}
 
 function show(){
-  const names=["map","virtues","focus","reflect","insights","table","data"];
+  const names=["map","virtues","focus","reflect","insights","table","files","data"];
   const v=names.includes(location.hash.slice(1))?location.hash.slice(1):"home";
   $("home").hidden=v!=="home";$("appwrap").hidden=v==="home";
   document.querySelectorAll("[data-panel]").forEach(s=>s.hidden=s.dataset.panel!==v);
@@ -521,7 +573,154 @@ $("restoreBtn").onclick=()=>{
 $("blankBtn").onclick=()=>confirmThen("Replace your map with a blank one? Copy a backup first to keep it.",()=>replace(fresh(true)));
 $("exampleBtn").onclick=()=>confirmThen("Replace your map with the example?",()=>replace(fresh(false)));
 
-buildRates();buildPrompts();buildNames();render();show();
+/* account dialog */
+function field(label,props){const i=el("input",props);i.id="f-"+props.name;return [el("label",{htmlFor:i.id,className:"muted",textContent:label}),i];}
+function openAcct(mode){
+  const body=$("acctBody"),msg=el("p",{className:"muted",role:"status"}),close=el("button",{type:"button",textContent:"Close",onclick:()=>$("acct").close()});
+  const go=m=>el("button",{type:"button",className:"link",textContent:{login:"I have an account",signup:"Create an account",forgot:"Forgot password?"}[m],onclick:()=>openAcct(m)});
+  const busy=(b,on)=>{b.disabled=on;};
+  let kids;
+  if(mode==="me"){
+    const out=el("button",{type:"button",textContent:"Sign out",onclick:async()=>{busy(out,true);if(pushT||pushing)await push();await sb.auth.signOut();$("acct").close();}});
+    const name=user.user_metadata&&user.user_metadata.display_name;
+    kids=[el("h2",{id:"acctTitle",textContent:name?"Hi, "+name:"Your account"}),el("p",{textContent:user.email||""}),el("p",{className:"muted",textContent:"Your map, check-ins and files are saved to your account and follow you to any device where you sign in. Only you can see them."}),el("div",{className:"row"},out,close)];
+  }else if(mode==="login"||mode==="signup"){
+    const up=mode==="signup",btn=el("button",{className:"primary",type:"submit",textContent:up?"Create account":"Log in"});
+    const f=el("form",{onsubmit:async e=>{
+      e.preventDefault();const v=n=>f.elements[n].value.trim();busy(btn,true);msg.textContent=up?"Creating your account…":"Logging in…";
+      const r=up?await sb.auth.signUp({email:v("email"),password:f.elements.password.value,options:{data:{display_name:v("name").slice(0,80)},emailRedirectTo:location.origin+location.pathname}})
+                :await sb.auth.signInWithPassword({email:v("email"),password:f.elements.password.value});
+      busy(btn,false);
+      if(r.error){msg.textContent=r.error.message;return;}
+      if(up&&!r.data.session){msg.textContent="Check your email for a link to confirm your account, then log in here.";return;}
+      $("acct").close();
+    }},...(up?field("Your name (optional)",{name:"name",type:"text",maxLength:80,autocomplete:"name"}):[]),
+      ...field("Email",{name:"email",type:"email",required:true,autocomplete:"email"}),
+      ...field("Password",{name:"password",type:"password",required:true,minLength:8,autocomplete:up?"new-password":"current-password"}),
+      el("p",{className:"row"},btn,close),msg);
+    kids=[el("h2",{id:"acctTitle",textContent:up?"Create your account":"Log in"}),el("p",{className:"muted",textContent:up?"Keep your map, check-ins and files with you on every device.":"Welcome back."}),f,el("div",{className:"row"},go(up?"login":"signup"),up?"":go("forgot"))];
+  }else if(mode==="forgot"){
+    const btn=el("button",{className:"primary",type:"submit",textContent:"Send reset link"});
+    const f=el("form",{onsubmit:async e=>{e.preventDefault();busy(btn,true);const r=await sb.auth.resetPasswordForEmail(f.elements.email.value.trim(),{redirectTo:location.origin+location.pathname});busy(btn,false);msg.textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way.";}},
+      ...field("Email",{name:"email",type:"email",required:true,autocomplete:"email"}),el("p",{className:"row"},btn,close),msg);
+    kids=[el("h2",{id:"acctTitle",textContent:"Reset your password"}),f,go("login")];
+  }else{ /* reset: arrived from the email link */
+    const btn=el("button",{className:"primary",type:"submit",textContent:"Save new password"});
+    const f=el("form",{onsubmit:async e=>{e.preventDefault();busy(btn,true);const r=await sb.auth.updateUser({password:f.elements.password.value});busy(btn,false);msg.textContent=r.error?r.error.message:"Password saved. You're signed in.";}},
+      ...field("New password",{name:"password",type:"password",required:true,minLength:8,autocomplete:"new-password"}),el("p",{className:"row"},btn,close),msg);
+    kids=[el("h2",{id:"acctTitle",textContent:"Choose a new password"}),f];
+  }
+  body.replaceChildren(...kids);
+  if(!$("acct").open)$("acct").showModal();
+  const first=body.querySelector("input");if(first)first.focus();
+}
+$("acctBtn").onclick=()=>openAcct(user?"me":"login");
+
+/* sign-in and sign-out */
+async function signedIn(){
+  setSync("Loading your account…");
+  let owner=null;try{owner=localStorage.getItem(OWNER);}catch(e){}
+  const {data,error}=await fetchMap();
+  if(error){setSync("Couldn't load your account. Using this browser's copy.");return;}
+  const cloud=data&&parse(data.data),other=owner&&owner!==user.id;
+  if(!cloud){if(other)load(fresh(false));mark();await push();}
+  else{
+    cloudAt=data.updated_at;
+    const mine=JSON.stringify(S),plain=mine===JSON.stringify(fresh(false))||mine===JSON.stringify(fresh(true))||mine===JSON.stringify(cloud);
+    if(owner===user.id||other||plain){mark();load(cloud);}
+    else confirmThen("Your account already has a map, and this browser has a different one. Which one should you keep?",
+      ()=>{mark();push();},"Use this browser's map","Keep my account's map",()=>{mark();load(cloud);});
+  }
+  loadFiles();
+}
+function signedOut(){
+  clearTimeout(pushT);pushT=null;cloudAt="";files=[];
+  try{localStorage.removeItem(KEY);localStorage.removeItem(OWNER);}catch(e){}
+  load(fresh(false));setSync("Signed out. Saved in this browser.");
+}
+async function onAuth(ev,session){
+  const next=session?session.user:null,was=user;
+  user=next;
+  $("acctBtn").textContent=user?"Account":"Sign in";$("acctBtn").hidden=false;
+  $("dataLine").textContent=user?"Your changes save to your account and to this browser.":"Your changes save automatically in this browser. Sign in to keep them on every device.";
+  if(next&&(!was||was.id!==next.id))await signedIn();
+  else if(!next&&was)signedOut();
+  else if(!next)setSync("Saved in this browser");
+  if(ev==="PASSWORD_RECOVERY")openAcct("reset");
+  drawFiles();
+}
+function initCloud(){
+  if(!configured){setSync("");return;}
+  $("privacyLine").textContent="Use it as a guest and your entries stay in your browser, or create a free account to keep your map, check-ins and files with you on every device.";
+  const s=el("script",{src:SUPABASE_JS,integrity:SUPABASE_SRI,crossOrigin:"anonymous"});
+  s.onload=()=>{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onAuth(ev,session),0);});};
+  s.onerror=()=>setSync("Accounts couldn't load. Saved in this browser.");
+  document.head.append(s);
+}
+/* pick up changes made on another device when you come back to this tab */
+document.addEventListener("visibilitychange",async()=>{
+  if(document.visibilityState!=="visible"||!user||pushT||pushing)return;
+  const {data}=await fetchMap();
+  if(data&&data.updated_at!==cloudAt&&!pushT&&!pushing){const c=parse(data.data);if(c){cloudAt=data.updated_at;load(c);}}
+  loadFiles();
+});
+
+/* files */
+const kb=n=>n<1024*1024?Math.max(1,Math.round(n/1024))+" KB":(n/1024/1024).toFixed(1)+" MB";
+async function loadFiles(){
+  if(!user)return;
+  const {data,error}=await sb.from("user_files").select("*").order("created_at",{ascending:false});
+  files=error?[]:data;render();
+}
+async function openFile(f,btn){
+  const w=window.open("","_blank");btn.disabled=true;
+  const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(f.path,300);btn.disabled=false;
+  if(error||!w){if(w)w.close();$("upMsg").textContent="Couldn't open "+f.name+".";return;}
+  w.opener=null;w.location.href=data.signedUrl;
+}
+function drawFiles(){
+  const sel=$("upGoal"),keep=sel.value,goals=allGoals();
+  sel.replaceChildren(el("option",{value:"",textContent:"No goal"}),...goals.map(({p,h,g})=>el("option",{value:g.id,textContent:S.names[p]+" · "+TAG[h]+" · "+(g.text.length>60?g.text.slice(0,58)+"…":g.text)})));
+  sel.value=goals.some(x=>x.g.id===keep)?keep:"";
+  $("upForm").hidden=!user;
+  if(!configured)$("filesGate").replaceChildren(el("p",{className:"muted",textContent:"File storage turns on once accounts are set up for this copy of the app."}));
+  else if(!user)$("filesGate").replaceChildren(el("button",{className:"primary",textContent:"Sign in to add files",onclick:()=>openAcct("login")}));
+  else $("filesGate").replaceChildren();
+  if(!user){$("fileList").replaceChildren(el("p",{className:"muted",textContent:"Your files appear here once you sign in."}));return;}
+  if(!files.length){$("fileList").replaceChildren(el("p",{className:"muted",textContent:"No files yet."}));return;}
+  $("fileList").replaceChildren(...files.map(f=>{
+    const goal=f.goal_id&&goals.find(x=>x.g.id===f.goal_id);
+    const open=el("button",{textContent:"Open"});open.onclick=()=>openFile(f,open);
+    const del=el("button",{className:"quiet",textContent:"Delete",onclick:()=>confirmThen("Delete "+f.name+"? This can't be undone.",async()=>{
+      const r=await sb.storage.from(BUCKET).remove([f.path]);
+      if(r.error){$("upMsg").textContent="Couldn't delete "+f.name+".";return;}
+      await sb.from("user_files").delete().eq("id",f.id);loadFiles();},"Delete")});
+    const meta=[kb(f.size),new Date(f.created_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})];
+    if(f.goal_id)meta.push(goal?goal.g.text:"goal removed");
+    const d=el("div",{className:"entry"},el("strong",{textContent:f.name}),el("div",{className:"muted",textContent:meta.join(" · ")}));
+    if(f.note)d.append(el("div",{textContent:f.note}));
+    d.append(el("div",{className:"row",style:"margin-top:6px"},open,del));
+    if(goal)d.style.cssText="border-left:3px solid "+color(goal.p)+";padding-left:10px";
+    return d;
+  }));
+}
+const MIME={md:"text/markdown",txt:"text/plain",pdf:"application/pdf"};
+$("upForm").onsubmit=async e=>{
+  e.preventDefault();const f=$("upFile").files[0],m=$("upMsg");if(!f||!user)return;
+  if(f.size>MAX_FILE){m.textContent="That file is over 10 MB.";return;}
+  const type=f.type||MIME[(f.name.split(".").pop()||"").toLowerCase()]||"";
+  if(!/^(image\/|audio\/|application\/pdf$|text\/plain$|text\/markdown$)/.test(type)){m.textContent="Use an image, PDF, text, Markdown or audio file.";return;}
+  const path=user.id+"/"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+"-"+(f.name.replace(/[^\w.\-]+/g,"_").slice(-80)||"file");
+  $("upBtn").disabled=true;m.textContent="Uploading…";
+  const up=await sb.storage.from(BUCKET).upload(path,f,{contentType:type,upsert:false});
+  if(up.error){$("upBtn").disabled=false;m.textContent="Upload failed: "+up.error.message;return;}
+  const {error}=await sb.from("user_files").insert({path,name:f.name.slice(0,200),size:f.size,mime:type,goal_id:$("upGoal").value||null,note:$("upNote").value.trim()||null});
+  $("upBtn").disabled=false;
+  if(error){await sb.storage.from(BUCKET).remove([path]);m.textContent="Upload failed: "+error.message;return;}
+  $("upForm").reset();m.textContent="Uploaded "+f.name+".";loadFiles();
+};
+
+buildRates();buildPrompts();buildNames();render();show();initCloud();
 /* homepage */
 (function(){
 const sky=$("sky"),C=P.map(p=>p[2]),CX=260,CY=240,R=[65,120,175];
