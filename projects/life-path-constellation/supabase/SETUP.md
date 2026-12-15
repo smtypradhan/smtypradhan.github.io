@@ -27,3 +27,16 @@ Visitors who aren't signed in can't read or write any of it: the tables grant no
 - First sign-in: the browser's map becomes the account's map. If the account already has a different map, the app asks which to keep (Escape keeps the account's).
 - Signed in: every change saves to the browser and, within a second, to the account. Returning to the tab pulls changes made on another device. If two devices edit at once, the last save wins.
 - Sign out: the browser's copy is cleared, so a shared computer doesn't keep your entries.
+
+## Run it on Vercel
+
+The app is one static page, so Vercel serves it with no build step.
+
+| Step | Where | What to do |
+|---|---|---|
+| 1 | vercel.com > Add New > Project | Import `smtypradhan/smtypradhan.github.io` from GitHub. |
+| 2 | Configure Project | Set **Root Directory** to `projects/life-path-constellation/demos`. Framework Preset: **Other**. Leave Build Command and Output Directory empty. Deploy. |
+| 3 | Supabase > Authentication > URL Configuration | Set **Site URL** to the Vercel address (for example `https://lifepath-constellation.vercel.app/`). Under **Redirect URLs** add that address, a pattern for preview deployments that matches your preview links (for example `https://lifepath-constellation-*-<your-team-slug>.vercel.app/**`; never `https://*.vercel.app/**`, which would let any Vercel site receive sign-in links), and keep the GitHub Pages address if you still use it. |
+| 4 | Optional: Vercel > Project > Settings > Domains | Add a custom domain, then add it to Supabase Redirect URLs too. |
+
+Every push to `main` redeploys automatically, and each pull request gets its own preview link. `vercel.json` in the app folder adds basic security headers.
