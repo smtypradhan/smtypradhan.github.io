@@ -36,7 +36,7 @@ The app is one static page, so Vercel serves it with no build step.
 |---|---|---|
 | 1 | vercel.com > Add New > Project | Import `smtypradhan/smtypradhan.github.io` from GitHub. |
 | 2 | Configure Project | Set **Root Directory** to `projects/life-path-constellation/demos`. Framework Preset: **Other**. Leave Build Command and Output Directory empty. Deploy. |
-| 3 | Supabase > Authentication > URL Configuration | Set **Site URL** to the Vercel address (for example `https://lifepath-constellation.vercel.app/`). Under **Redirect URLs** add that address, `https://*-smtypradhan.vercel.app/**` for preview deployments, and keep the GitHub Pages address if you still use it. |
+| 3 | Supabase > Authentication > URL Configuration | Set **Site URL** to the Vercel address (for example `https://lifepath-constellation.vercel.app/`). Under **Redirect URLs** add that address, a pattern for preview deployments that matches your preview links (for example `https://lifepath-constellation-*-<your-team-slug>.vercel.app/**`; never `https://*.vercel.app/**`, which would let any Vercel site receive sign-in links), and keep the GitHub Pages address if you still use it. |
 | 4 | Optional: Vercel > Project > Settings > Domains | Add a custom domain, then add it to Supabase Redirect URLs too. |
 
 Every push to `main` redeploys automatically, and each pull request gets its own preview link. `vercel.json` in the app folder adds basic security headers.
