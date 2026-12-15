@@ -64,7 +64,7 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
     <div>
       <h1>Your life has a shape.</h1>
       <p>Map five pillars across now, five years and ten. Root every goal in five virtues, set an intention, act on it, then check whether it still feels aligned.</p>
-      <div class="cta"><button class="primary" data-go="map">Map your path</button><button data-go="blank">Start with a blank map</button></div>
+      <div id="heroAuth"><div class="cta"><button class="primary" data-go="map">Map your path</button><button data-go="blank">Start with a blank map</button></div></div>
     </div>
     <div class="stage">
       <svg id="sky" viewBox="0 0 520 480" role="img" aria-label="Stars gather into a five-pillar map, light up from now to ten years, then breathe slowly"></svg>
@@ -228,6 +228,12 @@ th{color:var(--mut);font-size:12px}
 .dlg{background:var(--s1);color:var(--tx);border:1px solid var(--line);border-radius:14px;width:min(380px,92vw);padding:20px}
 .dlg::backdrop{background:#000a}
 .dlg label{display:block;margin:10px 0 4px}
+#heroAuth.card{max-width:440px;padding:20px 22px}
+#heroAuth h2{font-family:inherit;font-size:19px;font-weight:700;margin:0 0 4px}
+#heroAuth p{font-size:14px;margin:6px 0}
+#heroAuth label{display:block;margin:10px 0 4px;font-size:13px}
+#heroAuth input{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+#heroAuth .guest{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .dlg input{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
 .link{background:none;border:0;padding:0;color:var(--gold);text-decoration:underline;font-size:13px}
 .wide{max-width:none;width:100%;font-size:14px;padding:7px 8px;margin-bottom:4px}
@@ -574,34 +580,42 @@ $("blankBtn").onclick=()=>confirmThen("Replace your map with a blank one? Copy a
 $("exampleBtn").onclick=()=>confirmThen("Replace your map with the example?",()=>replace(fresh(false)));
 
 /* account dialog */
-function field(label,props){const i=el("input",props);i.id="f-"+props.name;return [el("label",{htmlFor:i.id,className:"muted",textContent:label}),i];}
-function openAcct(mode){
-  const body=$("acctBody"),msg=el("p",{className:"muted",role:"status"}),close=el("button",{type:"button",textContent:"Close",onclick:()=>$("acct").close()});
-  const go=m=>el("button",{type:"button",className:"link",textContent:{login:"I have an account",signup:"Create an account",forgot:"Forgot password?"}[m],onclick:()=>openAcct(m)});
+let fieldPrefix="f-";
+function field(label,props){const i=el("input",props);i.id=fieldPrefix+props.name;return [el("label",{htmlFor:i.id,className:"muted",textContent:label}),i];}
+let heroMode="";
+const openMap=()=>{location.hash="map";show();scrollTo(0,0);};
+function openAcct(mode,where){
+  const hero=where==="hero",body=hero?$("heroAuth"):$("acctBody"),msg=el("p",{className:"muted",role:"status"});
+  const done=()=>{if(hero)openMap();else $("acct").close();};
+  const close=hero?"":el("button",{type:"button",textContent:"Close",onclick:()=>$("acct").close()});
+  const go=m=>el("button",{type:"button",className:"link",textContent:{login:"I already have an account",signup:"Create an account",forgot:"Forgot password?"}[m],onclick:()=>openAcct(m,where)});
+  if(hero)heroMode=mode;
+  fieldPrefix=hero?"h-":"f-";
   const busy=(b,on)=>{b.disabled=on;};
   let kids;
   if(mode==="me"){
-    const out=el("button",{type:"button",textContent:"Sign out",onclick:async()=>{busy(out,true);if(pushT||pushing)await push();await sb.auth.signOut();$("acct").close();}});
+    const out=el("button",{type:"button",textContent:"Sign out",onclick:async()=>{busy(out,true);if(pushT||pushing)await push();await sb.auth.signOut();if(!hero)$("acct").close();}});
     const name=user.user_metadata&&user.user_metadata.display_name;
-    kids=[el("h2",{id:"acctTitle",textContent:name?"Hi, "+name:"Your account"}),el("p",{textContent:user.email||""}),el("p",{className:"muted",textContent:"Your map, check-ins and files are saved to your account and follow you to any device where you sign in. Only you can see them."}),el("div",{className:"row"},out,close)];
+    kids=hero?[el("h2",{textContent:name?"Welcome back, "+name:"Welcome back"}),el("p",{className:"muted",textContent:"Signed in as "+(user.email||"")+". Your map is saved to your account."}),el("div",{className:"row"},el("button",{className:"primary",type:"button",textContent:"Open your map",onclick:openMap}),out)]
+      :[el("h2",{id:"acctTitle",textContent:name?"Hi, "+name:"Your account"}),el("p",{textContent:user.email||""}),el("p",{className:"muted",textContent:"Your map, check-ins and files are saved to your account and follow you to any device where you sign in. Only you can see them."}),el("div",{className:"row"},out,close)];
   }else if(mode==="login"||mode==="signup"){
     const up=mode==="signup",btn=el("button",{className:"primary",type:"submit",textContent:up?"Create account":"Log in"});
     const f=el("form",{onsubmit:async e=>{
-      e.preventDefault();const v=n=>f.elements[n].value.trim();busy(btn,true);msg.textContent=up?"Creating your account…":"Logging in…";
+      e.preventDefault();if(!sb){msg.textContent="Still connecting. Try again in a moment.";return;}const v=n=>f.elements[n].value.trim();busy(btn,true);msg.textContent=up?"Creating your account…":"Logging in…";
       const r=up?await sb.auth.signUp({email:v("email"),password:f.elements.password.value,options:{data:{display_name:v("name").slice(0,80)},emailRedirectTo:location.origin+location.pathname}})
                 :await sb.auth.signInWithPassword({email:v("email"),password:f.elements.password.value});
       busy(btn,false);
       if(r.error){msg.textContent=r.error.message;return;}
-      if(up&&!r.data.session){msg.textContent="Check your email for a link to confirm your account, then log in here.";return;}
-      $("acct").close();
+      if(up&&!r.data.session){msg.textContent="Almost there. Check your email for a link to confirm your account. It brings you straight back to your map.";return;}
+      done();
     }},...(up?field("Your name (optional)",{name:"name",type:"text",maxLength:80,autocomplete:"name"}):[]),
       ...field("Email",{name:"email",type:"email",required:true,autocomplete:"email"}),
       ...field("Password",{name:"password",type:"password",required:true,minLength:8,autocomplete:up?"new-password":"current-password"}),
       el("p",{className:"row"},btn,close),msg);
-    kids=[el("h2",{id:"acctTitle",textContent:up?"Create your account":"Log in"}),el("p",{className:"muted",textContent:up?"Keep your map, check-ins and files with you on every device.":"Welcome back."}),f,el("div",{className:"row"},go(up?"login":"signup"),up?"":go("forgot"))];
+    kids=[el("h2",{id:"acctTitle",textContent:up?"Create your free account":"Log in"}),el("p",{className:"muted",textContent:up?"Keep your map, check-ins, reflections and files private and with you on every device.":"Welcome back."}),f,el("div",{className:"row"},go(up?"login":"signup"),up?"":go("forgot"))];
   }else if(mode==="forgot"){
     const btn=el("button",{className:"primary",type:"submit",textContent:"Send reset link"});
-    const f=el("form",{onsubmit:async e=>{e.preventDefault();busy(btn,true);const r=await sb.auth.resetPasswordForEmail(f.elements.email.value.trim(),{redirectTo:location.origin+location.pathname});busy(btn,false);msg.textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way.";}},
+    const f=el("form",{onsubmit:async e=>{e.preventDefault();if(!sb)return;busy(btn,true);const r=await sb.auth.resetPasswordForEmail(f.elements.email.value.trim(),{redirectTo:location.origin+location.pathname});busy(btn,false);msg.textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way.";}},
       ...field("Email",{name:"email",type:"email",required:true,autocomplete:"email"}),el("p",{className:"row"},btn,close),msg);
     kids=[el("h2",{id:"acctTitle",textContent:"Reset your password"}),f,go("login")];
   }else{ /* reset: arrived from the email link */
@@ -610,7 +624,9 @@ function openAcct(mode){
       ...field("New password",{name:"password",type:"password",required:true,minLength:8,autocomplete:"new-password"}),el("p",{className:"row"},btn,close),msg);
     kids=[el("h2",{id:"acctTitle",textContent:"Choose a new password"}),f];
   }
+  if(hero&&mode!=="me")kids.push(el("div",{className:"guest muted"},"Just looking? ",el("button",{type:"button",className:"link",textContent:"Explore the example map without an account",onclick:openMap})));
   body.replaceChildren(...kids);
+  if(hero)return;
   if(!$("acct").open)$("acct").showModal();
   const first=body.querySelector("input");if(first)first.focus();
 }
@@ -643,7 +659,8 @@ async function onAuth(ev,session){
   user=next;
   $("acctBtn").textContent=user?"Account":"Sign in";$("acctBtn").hidden=false;
   $("dataLine").textContent=user?"Your changes save to your account and to this browser.":"Your changes save automatically in this browser. Sign in to keep them on every device.";
-  if(next&&(!was||was.id!==next.id))await signedIn();
+  if(next)openAcct("me","hero");else if(heroMode==="me"||!heroMode)openAcct("signup","hero");
+  if(next&&(!was||was.id!==next.id)){if(!$("home").hidden&&(ev==="SIGNED_IN"||ev==="INITIAL_SESSION"))openMap();await signedIn();}
   else if(!next&&was)signedOut();
   else if(!next)setSync("Saved in this browser");
   if(ev==="PASSWORD_RECOVERY")openAcct("reset");
@@ -651,6 +668,7 @@ async function onAuth(ev,session){
 }
 function initCloud(){
   if(!configured){setSync("");return;}
+  $("heroAuth").className="card";openAcct("signup","hero");
   $("privacyLine").textContent="Use it as a guest and your entries stay in your browser, or create a free account to keep your map, check-ins and files with you on every device.";
   const s=el("script",{src:SUPABASE_JS,integrity:SUPABASE_SRI,crossOrigin:"anonymous"});
   s.onload=()=>{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onAuth(ev,session),0);});};
