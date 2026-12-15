@@ -136,14 +136,14 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
   </section>
   <section class="band" id="flowband">
     <h2>Five minutes of free writing</h2>
-    <p>Don't edit. Don't stop. Write whatever comes, and let the clock hold the space. When it ends, keep one line as this week's intention.</p>
+    <p>Don't edit. Don't stop. Write whatever comes, and let the clock hold the space. When it ends, save it to your journal and keep one line as this week's intention.</p>
     <div class="card flow">
       <div class="flowtop"><div class="prompt" id="flowPrompt"></div><button class="quiet" id="flowNew" type="button">New prompt</button></div>
       <label for="flowText" class="muted" style="display:block;margin-bottom:6px">Your writing</label>
       <textarea id="flowText" maxlength="20000" placeholder="Start typing and the clock begins…"></textarea>
       <div class="flowbar"><div class="track"><i id="flowFill"></i></div><span id="flowTime" aria-live="off">5:00</span><span class="muted" id="flowWords">0 words</span></div>
-      <div class="row"><button class="primary" id="flowStart" type="button">Start 5 minutes</button><button id="flowKeep" type="button" hidden>Keep my first line as this week's intention</button><button class="quiet" id="flowClear" type="button">Clear</button></div>
-      <p class="muted" id="flowMsg" role="status" style="margin:10px 0 0">Your writing stays in this browser only.</p>
+      <div class="row"><button class="primary" id="flowStart" type="button">Start 5 minutes</button><button id="flowSave" type="button" hidden>Save to journal</button><button id="flowKeep" type="button" hidden>Keep my first line as this week's intention</button><button class="quiet" id="flowClear" type="button">Clear</button></div>
+      <p class="muted" id="flowMsg" role="status" style="margin:10px 0 0">Drafts stay in this browser. Saved entries go to your journal under Check-in.</p>
     </div>
   </section>
   <section class="band" id="iarband">
@@ -161,6 +161,7 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
   <section class="band">
     <h2>Five virtues, one center</h2>
     <p>Every goal can be tied to a core value. Trust holds the center, with Generosity on the left, Propriety above, Righteousness on the right and Wisdom below.</p>
+    <p class="muted" id="originsHome" style="font-size:15px;max-width:760px"></p>
     <div class="vhome">
       <svg id="vsky" viewBox="0 0 360 380" role="img" aria-label="Compass of five virtues: Trust in the center, Generosity left, Propriety top, Righteousness right, Wisdom bottom"></svg>
       <div class="vlist" id="vlist"></div>
@@ -238,6 +239,9 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 .vdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:7px 0 0;flex:none}
 .vsel{background:var(--s2);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:2px 4px;max-width:118px}
 .prompt{border-left:3px solid;padding:2px 0 2px 10px;margin:8px 0;color:var(--tx2)}
+.vhead{display:flex;gap:14px;align-items:center;margin-bottom:6px}.vhead h2{margin:0}
+.han{font-size:40px;line-height:1;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.origins{margin:10px 0 16px;font-size:14px}.origins summary{cursor:pointer;color:var(--gold)}.origins p{margin:8px 0 0}
 </style>
 <section data-panel="virtues" class="grid2" hidden>
   <div class="card" style="padding:6px"><svg id="compass" viewBox="0 0 600 640" aria-label="Compass of five virtues with the goals tied to each"></svg></div>
@@ -265,7 +269,13 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 </section>
 
 <style>
-.rate{display:grid;grid-template-columns:120px 1fr 24px;gap:10px;align-items:center;margin:8px 0}
+.rate{display:grid;grid-template-columns:120px 1fr 24px 64px;gap:10px;align-items:center;margin:8px 0}
+.rate .lastv{font-size:12px;color:var(--mut);white-space:nowrap}
+.jentry{border-bottom:1px solid var(--line);padding:10px 0}
+.jentry summary{cursor:pointer;list-style:none}.jentry summary::-webkit-details-marker{display:none}
+.jentry summary::before{content:"▸ ";color:var(--mut)}.jentry[open] summary::before{content:"▾ "}
+.jentry .jtext{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 6px;color:var(--tx2)}
+.jtag{font-size:12px;color:var(--mut)}
 .rate input{accent-color:var(--gold);width:100%}
 .entry{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
 </style>
@@ -281,7 +291,10 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
     <textarea id="note" rows="4" maxlength="1000"></textarea>
     <p><button class="primary" type="submit">Save check-in</button> <span class="muted" id="saved" role="status"></span></p>
   </form>
-  <div class="card"><h2>Past check-ins</h2><div id="history"></div></div>
+  <div>
+    <div class="card" id="journal"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Journal</h2><button id="writeBtn" type="button">Write for 5 minutes</button></div><div class="muted" style="margin:6px 0 4px">Your free writing, newest first. Saved with your map, in backups and to your account.</div><div id="jlist"></div></div>
+    <div class="card" style="margin-top:16px"><h2>Past check-ins</h2><div id="history"></div></div>
+  </div>
 </section>
 
 <style>
@@ -291,14 +304,20 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--line)}
 th{color:var(--mut);font-size:12px}
 .scroll{overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--s2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mut)}
+.kpis b{display:block;color:var(--tx);font-size:20px;margin-top:2px;overflow-wrap:anywhere}
+.kpis small{display:block;font-size:12px;margin-top:2px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section data-panel="insights" hidden>
+  <div class="card" style="margin-bottom:16px"><h2>This week</h2><div class="kpis" id="weekStats"></div></div>
   <div class="halves">
-    <div class="card"><h2>Done vs. felt</h2><div class="muted">Solid: goals completed. Faded: latest alignment rating. A wide gap is worth a reflection.</div><div id="gap"></div></div>
+    <div class="card"><h2>Done vs. felt</h2><div class="muted">Solid: your Now goals (the next 3 to 12 months) completed. Faded: latest alignment rating. Five- and ten-year goals are direction, so they are left out here. A wide gap is worth a reflection.</div><div id="gap"></div></div>
     <div class="card"><h2>By horizon</h2><div class="scroll"><table id="horizons"></table></div></div>
   </div>
   <div class="card" style="margin-top:16px"><h2>By virtue</h2><div class="muted">Goals tied to each virtue, and how many are done.</div><div id="byVirtue"></div></div>
-  <div class="card" style="margin-top:16px"><h2>Alignment over time</h2><div id="trend"></div></div>
+  <div class="card" style="margin-top:16px"><h2>Alignment over time</h2><div class="muted">Gold: your average across pillars. Thin lines: each pillar.</div><div class="dvakey" id="trendKey" style="flex-wrap:wrap;margin:10px 0 0"></div><div id="trend"></div></div>
 </section>
 
 <section data-panel="table" class="card scroll" hidden><table id="all"></table></section>
@@ -317,6 +336,13 @@ th{color:var(--mut);font-size:12px}
 .link{background:none;border:0;padding:0;color:var(--gold);text-decoration:underline;font-size:13px}
 .wide{max-width:none;width:100%;font-size:14px;padding:7px 8px;margin-bottom:4px}
 #sync{white-space:nowrap}
+@media(max-width:600px){
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}nav button{flex:none}
+  .xp{flex-wrap:wrap}.xp .track{flex-basis:100%;order:-1}#sync{white-space:normal}
+  .goals li{flex-wrap:wrap}.goals li span{flex:1 1 calc(100% - 80px)}
+  .goals li .vsel{margin-left:42px;max-width:none}
+  .rate{grid-template-columns:1fr 24px 52px}.rate label{grid-column:1/-1;margin-bottom:-6px}
+}
 </style>
 <section data-panel="files" class="halves" hidden>
   <div class="card">
@@ -372,6 +398,15 @@ const V=[
  ["righteousness","Righteousness","#b9b8c4",1,0,"Doing what is right, even when it costs more."],
  ["wisdom","Wisdom","#3987e5",0,1,"Seeing clearly, learning, and applying what you learn."]];
 const VID=V.map(v=>v[0]),vinfo=id=>V.find(v=>v[0]===id);
+/* Origins: the Five Constants (五常) of Confucian ethics, each paired by Han-dynasty scholars with one of the Five Phases (五行).
+   Classical Chinese maps put south at the top, which is why Fire sits above, Water below, Wood to the east (left) and Metal to the west (right). */
+const VO={
+ trust:{ch:"信",py:"Xìn",el:"Earth",dir:"Center",note:"Sincerity and faithfulness. Earth holds the center, the ground the other four stand on."},
+ generosity:{ch:"仁",py:"Rén",el:"Wood",dir:"East",note:"Often translated as benevolence or humaneness. Wood is spring and growth: care that helps others grow."},
+ propriety:{ch:"禮",py:"Lǐ",el:"Fire",dir:"South",note:"Ritual and right conduct. Fire is summer and warmth: the forms that make respect visible."},
+ righteousness:{ch:"義",py:"Yì",el:"Metal",dir:"West",note:"Rightness and justice. Metal is autumn and the blade: the clean cut of doing what is right."},
+ wisdom:{ch:"智",py:"Zhì",el:"Water",dir:"North",note:"Discernment and knowing. Water is winter and depth: still, clear, and able to find its way."}};
+const ORIGINS="These are the Five Constants (五常, wǔ cháng) of Confucian ethics. Han-dynasty scholars paired each with one of the Five Phases (五行, wǔ xíng): Earth, Wood, Fire, Metal and Water. Classical Chinese maps put south at the top, so Fire sits above, Water below, Wood to the east on the left, Metal to the west on the right, and Earth at the center. The colors follow the elements too.";
 const VQ={
  trust:["Where did I keep my word this week, to others and to myself?","Where is trust growing, and where does it need repair?","What am I trusting the process with right now?"],
  generosity:["Who did I help this week without expecting anything back?","Where could I give more time, attention or care?","How was I generous with myself?"],
@@ -398,7 +433,7 @@ function svg(tag,attrs,text){const e=document.createElementNS("http://www.w3.org
 const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
 
 function fresh(blank){
-  const s={version:2,names:{},goals:{},focus:[],intention:"",checkins:[],nextId:1};
+  const s={version:2,names:{},goals:{},focus:[],intention:"",checkins:[],journal:[],nextId:1};
   P.forEach(([id,name])=>{s.names[id]=name;s.goals[id]={};H.forEach(h=>s.goals[id][h]=blank?[]:SEED[id][h].map((t,i)=>({id:id+":"+h+":"+i,text:t,done:false,v:SEEDV[id][h][i]||""})));});
   return s;
 }
@@ -423,8 +458,11 @@ function parse(d){
   s.focus=Array.isArray(d.focus)?d.focus.filter(x=>typeof x==="string").slice(0,3):[];
   s.intention=str(d.intention,200);
   s.checkins=(Array.isArray(d.checkins)?d.checkins:[]).filter(c=>c&&c.ratings).map(c=>({date:str(c.date,10),note:str(c.note,1000),answers:Object.fromEntries(VID.filter(v=>c.answers&&typeof c.answers[v]==="string"&&c.answers[v]).map(v=>[v,str(c.answers[v],500)])),ratings:Object.fromEntries(P.map(([id])=>[id,Math.min(5,Math.max(1,Number(c.ratings[id])||3))]))}));
+  s.journal=(Array.isArray(d.journal)?d.journal:[]).filter(j=>j&&typeof j.text==="string"&&j.text.trim()).slice(-500).map(j=>({id:str(j.id,40),date:str(j.date,10),prompt:str(j.prompt,300),v:VID.includes(j.v)?j.v:"",text:str(j.text,20000),words:Number(j.words)||0}));
   s.nextId=Number(d.nextId)||1;return s;
 }
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const weekOf=date=>Math.floor((Date.parse(date+"T12:00:00")/864e5+3)/7);
 
 let S=fresh(false), sel={p:"spirituality",h:"now"}, vsel="trust";
 try{const saved=parse(JSON.parse(localStorage.getItem(KEY)));if(saved)S=saved;}catch(e){}
@@ -530,7 +568,8 @@ function drawCompass(){
       svg("circle",{cx:x,cy:y,r:ring,fill:"none",stroke:col,"stroke-width":3,"stroke-dasharray":(t?d/t*circ:0)+" "+circ,transform:`rotate(-90 ${x} ${y})`}),
       svg("circle",{cx:x,cy:y,r,fill:col,"fill-opacity":id==="trust"?.35:.2,stroke:col,"stroke-width":2}),
       svg("text",{x,y:id==="trust"?y-2:y+ring+24,fill:id==="trust"?"#fff":col,"font-size":id==="trust"?17:16,"font-weight":700,"text-anchor":"middle"},name),
-      svg("text",{x,y:id==="trust"?y+18:y+5,fill:"#c3c2b7","font-size":id==="trust"?12:14,"text-anchor":"middle"},id==="trust"?t+" goals":String(t)));
+      svg("text",{x,y:id==="trust"?y+18:y+5,fill:"#c3c2b7","font-size":id==="trust"?12:14,"text-anchor":"middle"},id==="trust"?t+" goals":String(t)),
+      svg("text",{x,y:id==="trust"?y-24:y+ring+42,fill:id==="trust"?"#f0c454":"#918f88","font-size":id==="trust"?15:12,"text-anchor":"middle"},id==="trust"?VO[id].ch:VO[id].ch+" "+VO[id].py+" · "+VO[id].el));
     const open=()=>{vsel=id;render();document.querySelector(`[data-v="${id}"]`).focus({preventScroll:true});if(innerWidth<860)$("vdetail").scrollIntoView({behavior:"smooth"});};
     g.addEventListener("click",open);
     g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
@@ -544,7 +583,10 @@ function drawVirtue(){
   const title=el("h2",{textContent:name});title.style.color=col;
   const ul=el("ul",{className:"goals"},...(mine.length?mine.map(({p,h,g})=>{const li=goalItem(p,h,g);li.title=S.names[p]+" · "+TAG[h];return li;}):[el("li",{className:"muted",textContent:"No goals here yet. Tie one from the Constellation view using its Virtue menu."})]));
   const qs=VQ[id].map(q=>{const d=el("div",{className:"prompt",textContent:q});d.style.borderColor=col;return d;});
-  $("vdetail").replaceChildren(title,el("p",{className:"muted",textContent:about}),el("h2",{textContent:"Goals"}),ul,el("h2",{textContent:"Prompts"}),...qs);
+  const o=VO[id],head=el("div",{className:"vhead"},el("span",{className:"han",lang:"zh-Hant",textContent:o.ch}),el("div",{},title,el("div",{className:"muted",textContent:o.py+" · "+o.el+" · "+o.dir})));
+  head.querySelector(".han").style.color=col;
+  const origin=el("details",{className:"origins"},el("summary",{textContent:"Origins of the five virtues"}),el("p",{className:"muted",textContent:ORIGINS}));
+  $("vdetail").replaceChildren(head,el("p",{className:"muted",textContent:about}),el("p",{className:"muted",textContent:o.note}),origin,el("h2",{textContent:"Goals"}),ul,el("h2",{textContent:"Prompts"}),...qs);
 }
 
 function drawFocus(){
@@ -555,8 +597,24 @@ function drawFocus(){
   $("focusList").replaceChildren(...(items.length?items:[el("li",{className:"muted",textContent:"Press ☆ beside any goal to bring it here."})]));
 }
 
+function jItem(j,withDelete){
+  const vi=vinfo(j.v),first=j.text.split("\n").map(x=>x.trim()).find(Boolean)||"";
+  const sum=el("summary",{},el("strong",{textContent:j.date+" "}),el("span",{className:"jtag",textContent:j.words+" words"+(vi?" · "+vi[1]:"")}),el("div",{className:"muted",textContent:first.length>90?first.slice(0,88)+"…":first}));
+  const d=el("details",{className:"jentry"},sum);
+  if(j.prompt){const pr=el("div",{className:"prompt",textContent:j.prompt});pr.style.borderColor=vi?vi[2]:"#f0c454";d.append(pr);}
+  d.append(el("div",{className:"jtext",textContent:j.text}));
+  if(withDelete)d.append(el("div",{className:"row"},
+    el("button",{type:"button",className:"quiet",textContent:"Use first line as intention",onclick:()=>{S.intention=first.slice(0,200);commit();}}),
+    el("button",{type:"button",className:"quiet",textContent:"Delete",onclick:()=>confirmThen("Delete this journal entry from "+j.date+"? This can't be undone.",()=>{S.journal=S.journal.filter(x=>x!==j);commit();},"Delete")})));
+  return d;
+}
 function drawReflect(){
-  $("history").replaceChildren(...(S.checkins.length?[...S.checkins].reverse().map(c=>el("div",{className:"entry"},el("strong",{textContent:c.date}),el("div",{className:"muted",textContent:P.map(([id])=>S.names[id]+" "+c.ratings[id]).join(" · ")}),...VID.filter(v=>c.answers&&c.answers[v]).map(v=>{const d=el("div",{className:"prompt"},el("b",{textContent:vinfo(v)[1]+": "}),c.answers[v]);d.style.borderColor=vinfo(v)[2];return d;}),el("div",{textContent:c.note}))):[el("p",{className:"muted",textContent:"No check-ins yet."})]));
+  const J=[...S.journal].reverse();
+  $("jlist").replaceChildren(...(J.length?J.slice(0,30).map(j=>jItem(j,true)):[el("p",{className:"muted",textContent:"No entries yet. Five minutes of free writing is a good way into a check-in."})]));
+  if(J.length>30)$("jlist").append(el("p",{className:"muted",textContent:"Showing the latest 30 of "+J.length+". Every entry is in your backup."}));
+  const lastC=S.checkins[S.checkins.length-1];
+  P.forEach(([id])=>{const t=$("last-"+id);if(t)t.textContent=lastC?"last "+lastC.ratings[id]:"";});
+  $("history").replaceChildren(...(S.checkins.length?[...S.checkins].reverse().map(c=>el("div",{className:"entry"},el("strong",{textContent:c.date}),el("div",{className:"muted",textContent:P.map(([id])=>S.names[id]+" "+c.ratings[id]).join(" · ")}),...VID.filter(v=>c.answers&&c.answers[v]).map(v=>{const d=el("div",{className:"prompt"},el("b",{textContent:vinfo(v)[1]+": "}),c.answers[v]);d.style.borderColor=vinfo(v)[2];return d;}),el("div",{textContent:c.note}),...(()=>{const n=S.journal.filter(j=>weekOf(j.date)===weekOf(c.date)).length;return n?[el("div",{className:"jtag",textContent:n+" journal entr"+(n>1?"ies":"y")+" that week"})]:[];})())):[el("p",{className:"muted",textContent:"No check-ins yet."})]));
 }
 function buildPrompts(){
   $("vprompts").replaceChildren(...V.map(([id,name,col])=>{
@@ -568,7 +626,7 @@ function buildRates(){
   $("rates").replaceChildren(...P.map(([id])=>{
     const out=el("output",{textContent:"3"}),r=el("input",{type:"range",min:1,max:5,value:3,id:"r-"+id,oninput:()=>out.textContent=r.value});
     const lab=el("label",{htmlFor:"r-"+id,textContent:S.names[id]});lab.style.color=color(id);
-    return el("div",{className:"rate"},lab,r,out);
+    return el("div",{className:"rate"},lab,r,out,el("span",{className:"lastv",id:"last-"+id,title:"Your rating at the last check-in"}));
   }));
 }
 
@@ -576,7 +634,7 @@ function bar(value,c,faded){const i=el("i");i.style.cssText=`width:${value}%;bac
 function drawInsights(){
   const last=S.checkins[S.checkins.length-1],box=el("div",{className:"bars"});box.style.marginTop="12px";
   P.forEach(([id,,c])=>{
-    const d=pct(pillarCount(id));
+    const d=pct(count(S.goals[id].now));
     box.append(el("span",{textContent:S.names[id]}),bar(d,c),el("span",{textContent:d+"%"}));
     box.append(el("span",{className:"muted",textContent:"felt"}),bar(last?last.ratings[id]*20:0,c,true),el("span",{className:"muted",textContent:last?last.ratings[id]+"/5":"—"}));
   });
@@ -587,11 +645,23 @@ function drawInsights(){
   $("byVirtue").replaceChildren(vb);
   const row=(tag,cells)=>el("tr",{},...cells.map(x=>el(tag,{textContent:x})));
   $("horizons").replaceChildren(row("th",["Pillar",...H.map(h=>TAG[h])]),...P.map(([id])=>row("td",[S.names[id],...H.map(h=>count(S.goals[id][h]).join(" / "))])));
+  const avgOf=c=>P.reduce((a,[id])=>a+c.ratings[id],0)/P.length,prev=S.checkins[S.checkins.length-2];
+  const fg=allGoals().filter(x=>S.focus.includes(x.g.id)),fd=fg.filter(x=>x.g.done).length,wk=week();
+  const jw=S.journal.filter(j=>weekOf(j.date)===wk).length;
+  const kpi=(k,v,sub)=>el("div",{},k,el("b",{textContent:v}),el("small",{textContent:sub||""}));
+  let delta="Check in to start";if(last)delta=prev?((avgOf(last)-avgOf(prev)>=0?"▲ ":"▼ ")+Math.abs(avgOf(last)-avgOf(prev)).toFixed(1)+" vs. the check-in before"):"From "+last.date;
+  $("weekStats").replaceChildren(
+    kpi("Alignment score",last?avgOf(last).toFixed(1)+" / 5":"—",delta),
+    kpi("Focus stars done",fg.length?fd+" of "+fg.length:"None chosen",fg.length?"":"Press ☆ beside a goal"),
+    kpi("Journal entries",String(jw),"this week"),
+    kpi("Intention",S.intention?"Set":"Not yet",S.intention?(S.intention.length>60?S.intention.slice(0,58)+"…":S.intention):"Set it under This week"));
+  $("trendKey").replaceChildren(...P.map(([id,,c])=>el("span",{},(()=>{const i=el("i");i.style.background=c;return i;})(),S.names[id])));
   if(S.checkins.length<2){$("trend").replaceChildren(el("p",{className:"muted",textContent:"Save two check-ins to see a trend."}));return;}
   const data=S.checkins.slice(-12),x=i=>40+i*(720/(data.length-1)),y=v=>180-(v-1)*40;
   const s=svg("svg",{viewBox:"0 0 780 210",width:"100%",role:"img","aria-label":"Average alignment rating across recent check-ins"});
   [1,2,3,4,5].forEach(v=>s.append(svg("line",{x1:40,x2:760,y1:y(v),y2:y(v),stroke:"#2c2d33"}),svg("text",{x:22,y:y(v)+4,fill:"#918f88","font-size":12},v)));
-  const avg=data.map(c=>P.reduce((a,[id])=>a+c.ratings[id],0)/P.length);
+  P.forEach(([id,,c])=>s.append(svg("polyline",{points:data.map((d,i)=>x(i)+","+y(d.ratings[id])).join(" "),fill:"none",stroke:c,"stroke-width":1.5,"stroke-opacity":.55})));
+  const avg=data.map(avgOf);
   s.append(svg("polyline",{points:avg.map((v,i)=>x(i)+","+y(v)).join(" "),fill:"none",stroke:"#f0c454","stroke-width":2.5}));
   avg.forEach((v,i)=>{const dot=svg("circle",{cx:x(i),cy:y(v),r:5,fill:"#f0c454"});dot.append(svg("title",{},data[i].date+": "+v.toFixed(1)));s.append(dot);});
   s.append(svg("text",{x:40,y:204,fill:"#918f88","font-size":12},data[0].date),svg("text",{x:760,y:204,fill:"#918f88","font-size":12,"text-anchor":"end"},data[data.length-1].date));
@@ -660,6 +730,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{location.hash=
 addEventListener("hashchange",show);
 
 $("intention").oninput=e=>{S.intention=e.target.value;save();};
+$("writeBtn").onclick=()=>{location.hash="";show();$("flowband").scrollIntoView();$("flowText").focus({preventScroll:true});};
 let timer;
 $("breathBtn").onclick=()=>{
   const orb=$("orb"),cue=$("cue"),btn=$("breathBtn");
@@ -673,7 +744,8 @@ $("checkin").onsubmit=e=>{
   const d=new Date(),date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const answers=Object.fromEntries(VID.map(v=>[v,$("q-"+v).value.trim()]).filter(a=>a[1]));
   const entry={date,note:$("note").value.trim(),answers,ratings:Object.fromEntries(P.map(([id])=>[id,+$("r-"+id).value]))};
-  S.checkins=S.checkins.filter(c=>c.date!==date).concat(entry);$("saved").textContent="Saved for "+date;commit();
+  S.checkins=S.checkins.filter(c=>c.date!==date).concat(entry);$("saved").textContent="Saved for "+date;
+  VID.forEach(v=>$("q-"+v).value="");$("note").value="";commit();
 };
 
 const backup=()=>JSON.stringify(S,null,2);
@@ -893,7 +965,8 @@ $("replay").onclick=()=>{t=0;paused=false;$("pause").textContent="Pause";};
   V.forEach(([id,,col,dx,dy])=>{if(dx||dy)vs.append(svg("line",{x1:c,y1:c,x2:c+dx*o,y2:c+dy*o,stroke:col,"stroke-opacity":.5,"stroke-width":2}));});
   V.forEach(([id,name,col,dx,dy])=>{const x=c+dx*o,y=c+dy*o,r=id==="trust"?40:30;
     vs.append(svg("circle",{cx:x,cy:y,r,fill:"#0d0d0d"}),svg("circle",{cx:x,cy:y,r,fill:col,"fill-opacity":.22,stroke:col,"stroke-width":2}),svg("text",{x,y:id==="trust"?y+5:y+r+18,fill:id==="trust"?"#fff":col,"font-size":id==="trust"?14:13,"font-weight":700,"text-anchor":"middle"},name));});
-  $("vlist").replaceChildren(...V.map(([id,name,col,,,about])=>{const d=el("div",{},el("b",{textContent:name+". "}),about);d.style.borderColor=col;return d;}));
+  $("vlist").replaceChildren(...V.map(([id,name,col,,,about])=>{const o=VO[id],h=el("span",{className:"han",lang:"zh-Hant",textContent:o.ch});h.style.cssText=`color:${col};font-size:26px;margin-right:10px;vertical-align:-4px`;const d=el("div",{},h,el("b",{textContent:name+". "}),el("span",{className:"muted",textContent:o.py+" · "+o.el+". "}),about);d.style.borderColor=col;return d;}));
+  $("originsHome").textContent=ORIGINS;
 })();
 /* intention, action, reflection loop */
 (function(){const m=$("cycle"),c=160,r=108,N=[["Intention","#f0c454",-90],["Action","#3987e5",30],["Reflection","#199e70",150]];
@@ -911,18 +984,28 @@ $("replay").onclick=()=>{t=0;paused=false;$("pause").textContent="Pause";};
   let left=T,iv=null,pi=Math.floor(Math.random()*all.length);
   const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
   const words=()=>{const n=(ta.value.trim().match(/\S+/g)||[]).length;$("flowWords").textContent=n+(n===1?" word":" words");};
+  const cur=()=>{const [n,q]=all[pi%all.length];return {prompt:q,v:vinfo(n.toLowerCase())?n.toLowerCase():""};};
+  const canSave=()=>{$("flowSave").hidden=!ta.value.trim();};
   const prompt=()=>{const [n,q]=all[pi%all.length],d=$("flowPrompt");d.replaceChildren(el("b",{textContent:(n==="Open"?"Prompt":n)+". "}),q);const v=vinfo(n.toLowerCase());d.style.borderColor=v?v[2]:"#f0c454";};
   const paint=()=>{$("flowTime").textContent=fmt(left);$("flowFill").style.width=((T-left)/T*100)+"%";};
   const stop=()=>{clearInterval(iv);iv=null;$("flowStart").textContent=left===T?"Start 5 minutes":left?"Resume":"Write 5 more minutes";};
   const start=()=>{if(iv)return;if(!left)left=T;$("flowKeep").hidden=true;$("flowStart").textContent="Pause";$("flowMsg").textContent="Keep going. Nothing you write here is wrong.";paint();
-    iv=setInterval(()=>{left--;paint();if(left<=0){left=0;stop();$("flowMsg").textContent="Time. Read it back slowly. Which line is worth carrying into the week?";$("flowKeep").hidden=!ta.value.trim();}},1000);};
+    iv=setInterval(()=>{left--;paint();if(left<=0){left=0;stop();$("flowMsg").textContent="Time. Read it back slowly. Which line is worth carrying into the week?";$("flowKeep").hidden=!ta.value.trim();canSave();}},1000);};
   try{ta.value=localStorage.getItem(FK)||"";}catch(e){}
   prompt();paint();words();
-  ta.addEventListener("input",()=>{try{localStorage.setItem(FK,ta.value);}catch(e){}words();if(!iv&&left===T&&ta.value.trim())start();});
+  ta.addEventListener("input",()=>{try{localStorage.setItem(FK,ta.value);}catch(e){}words();canSave();if(!iv&&left===T&&ta.value.trim())start();});
+  canSave();
+  $("flowSave").onclick=()=>{
+    const text=ta.value.trim();if(!text)return;const c=cur();
+    S.journal.push({id:"j"+Date.now().toString(36),date:today(),prompt:c.prompt,v:c.v,text:text.slice(0,20000),words:(text.match(/\S+/g)||[]).length});
+    if(S.journal.length>500)S.journal=S.journal.slice(-500);
+    commit();if(iv)stop();
+    $("flowSave").hidden=true;$("flowMsg").replaceChildren("Saved to your journal. ",el("button",{type:"button",className:"link",textContent:"Open journal",onclick:()=>{location.hash="reflect";show();$("journal").scrollIntoView();}}));
+  };
   $("flowStart").onclick=()=>{if(iv){stop();$("flowMsg").textContent="Paused.";}else{start();ta.focus();}};
   $("flowNew").onclick=()=>{pi++;prompt();};
   $("flowKeep").onclick=()=>{const line=ta.value.split("\n").map(x=>x.trim()).find(Boolean);if(!line)return;S.intention=line.slice(0,200);commit();$("flowKeep").hidden=true;$("flowMsg").textContent="Saved as this week's intention. You'll find it under This week.";};
-  $("flowClear").onclick=()=>{const go=()=>{ta.value="";try{localStorage.removeItem(FK);}catch(e){}stop();left=T;paint();words();stop();$("flowKeep").hidden=true;$("flowMsg").textContent="Your writing stays in this browser only.";};if(ta.value.trim())confirmThen("Clear your writing? It can't be brought back.",go,"Clear");else go();};
+  $("flowClear").onclick=()=>{const go=()=>{ta.value="";try{localStorage.removeItem(FK);}catch(e){}stop();left=T;paint();words();stop();$("flowKeep").hidden=true;canSave();$("flowMsg").textContent="Drafts stay in this browser. Saved entries go to your journal under Check-in.";};if(ta.value.trim())confirmThen("Clear your writing? It can't be brought back.",go,"Clear");else go();};
 })();
 /* done vs felt, animated */
 (function(){

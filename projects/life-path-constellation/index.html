@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Life Path Constellation — Smirti Pradhan — Data &amp; Analytics</title>
-<meta name="description" content="An interactive constellation map that turns a five-pillar life plan — spirituality, career, finance, relationships, health — into something explorable instead of a document written once and forgotten. Check off goals, add your own, and carry progress between sessions with a portable save file — no backend required.">
+<meta name="description" content="An interactive constellation map that turns a five-pillar life plan — spirituality, career, finance, relationships, health — into something explorable instead of a document written once and forgotten. Root goals in the five Confucian virtues, set a weekly intention, journal, check in, and see what you did beside how it felt. Works as a guest in the browser, with optional private accounts.">
 <link rel="canonical" href="https://smtypradhan.github.io/projects/life-path-constellation/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Smirti Pradhan — Data &amp; Analytics">
 <meta property="og:title" content="Life Path Constellation">
-<meta property="og:description" content="An interactive constellation map that turns a five-pillar life plan — spirituality, career, finance, relationships, health — into something explorable instead of a document written once and forgotten. Check off goals, add your own, and carry progress between sessions with a portable save file — no backend required.">
+<meta property="og:description" content="An interactive constellation map that turns a five-pillar life plan — spirituality, career, finance, relationships, health — into something explorable instead of a document written once and forgotten. Root goals in the five Confucian virtues, set a weekly intention, journal, check in, and see what you did beside how it felt. Works as a guest in the browser, with optional private accounts.">
 <meta property="og:url" content="https://smtypradhan.github.io/projects/life-path-constellation/">
 <meta property="og:image" content="https://smtypradhan.github.io/assets/images/projects/life-path-constellation/cover.png">
 <meta property="og:image:width" content="1600">
@@ -23,7 +23,7 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Life Path Constellation">
-<meta name="twitter:description" content="An interactive constellation map that turns a five-pillar life plan — spirituality, career, finance, relationships, health — into something explorable instead of a document written once and forgotten. Check off goals, add your own, and carry progress between sessions with a portable save file — no backend required.">
+<meta name="twitter:description" content="An interactive constellation map that turns a five-pillar life plan — spirituality, career, finance, relationships, health — into something explorable instead of a document written once and forgotten. Root goals in the five Confucian virtues, set a weekly intention, journal, check in, and see what you did beside how it felt. Works as a guest in the browser, with optional private accounts.">
 <meta name="twitter:image" content="https://smtypradhan.github.io/assets/images/projects/life-path-constellation/cover.png">
 
 <!-- Structured data -->
@@ -32,11 +32,11 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Life Path Constellation",
-  "description": "An interactive constellation map that turns a five-pillar life plan — spirituality, career, finance, relationships, health — into something explorable instead of a document written once and forgotten. Check off goals, add your own, and carry progress between sessions with a portable save file — no backend required.",
+  "description": "An interactive constellation map that turns a five-pillar life plan — spirituality, career, finance, relationships, health — into something explorable instead of a document written once and forgotten. Root goals in the five Confucian virtues, set a weekly intention, journal, check in, and see what you did beside how it felt. Works as a guest in the browser, with optional private accounts.",
   "url": "https://smtypradhan.github.io/projects/life-path-constellation/",
   "image": "https://smtypradhan.github.io/assets/images/projects/life-path-constellation/cover.png",
   "dateCreated": "2026-08-14",
-  "dateModified": "2026-08-14",
+  "dateModified": "2026-12-15",
   "creator": {
     "@type": "Person",
     "name": "Smirti Pradhan",
@@ -78,11 +78,12 @@
         <li>Modeled each pillar as a branch of a radial &#39;skill tree&#39; / constellation, with three time-horizon stars per branch radiating out from a central &#39;you are here&#39; hub.</li>
         <li>Applied a colorblind-safe, contrast-validated categorical color system — checked with a validator script rather than eyeballed — so each pillar reads as a distinct identity in both the visual map and a plain-text accessible table view.</li>
         <li>Built a client-side goal-tracking layer: checkboxes, custom goal entry, per-star progress rings, and an overall progress bar.</li>
-        <li>Replaced browser storage with an explicit save/load file, so progress is portable across devices and never silently disappears.</li>
+        <li>Added an intention → action → reflection loop: a weekly intention and three focus goals, a five-minute free-writing journal, and a Sunday check-in with prompts drawn from the five virtues (the Confucian Five Constants, laid out on the classical Five Phases compass).</li>
+        <li>Kept it guest-first: everything works in the browser with a portable backup file, and optional accounts (Supabase with row-level security) sync the map, journal and files across devices.</li>
         <li>QA&#39;d every state — desktop, mobile, post-interaction, save/load round-trip — with headless-browser screenshot testing before calling it done.</li>
       </ol>
     </section>
-    <section><h2>Solution</h2><p>A single self-contained HTML file that opens instantly with no install or server: an interactive constellation map (or a plain accessible table, toggled with one click) where goals can be checked off, new ones added per pillar, and progress exported to and restored from a small JSON file.</p></section>
+    <section><h2>Solution</h2><p>A single HTML file that opens instantly with no install: an interactive constellation map (or a plain accessible table) where goals are checked off, tied to a virtue, and starred into a weekly focus. A journal and weekly check-in feed an Insights view that sets what you completed beside how aligned it felt, with an alignment score and a trend per pillar.</p></section>
     
     <section>
       <h2>Impact</h2>
@@ -95,9 +96,9 @@
         </div>
 
         <div class="metric">
-          <span class="metric__value">1 file, 0 dependencies</span>
+          <span class="metric__value">1 file, guest-first</span>
           <span class="metric__label">Footprint</span>
-          <span class="metric__desc">fully portable — opens in any modern browser</span>
+          <span class="metric__desc">opens in any modern browser; accounts are optional</span>
         </div>
 
         <div class="metric">
@@ -108,14 +109,14 @@
       </div>
     </section>
     
-    <section><h2>What I'd carry forward</h2><p>Building under a strict no-browser-storage constraint initially felt like a limitation — it ended up being the better design for a personal tool meant to be reopened across devices: an exportable save file is more trustworthy than invisible local state that can quietly reset.</p></section>
+    <section><h2>What I'd carry forward</h2><p>Starting from a portable save file made trust the foundation: people can always take their data with them. Accounts came later as an option on top, never a gate — which is the right order for a tool that holds someone's reflections.</p></section>
 
     <section class="project-meta">
       <h2>Details</h2>
       <dl>
         <dt>Role</dt><dd>Sole designer &amp; builder — concept, information design, interaction design, accessibility, and implementation.</dd>
         <dt>Timeline</dt><dd>2026-08-14 – ongoing</dd>
-        <dt>Built with</dt><dd>HTML5 / CSS3, Vanilla JavaScript, SVG, Claude (Cowork), Playwright</dd>
+        <dt>Built with</dt><dd>HTML5 / CSS3, Vanilla JavaScript, SVG, Supabase, Claude (Cowork), Playwright</dd>
       </dl>
     </section>
   </main>
