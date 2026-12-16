@@ -252,6 +252,8 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lvh{margin:26px 0 2px;font-size:15px;padding-top:16px;border-top:1px dashed var(--line)}
 .goals.lv li span{font-style:italic;color:var(--tx2)}
+.lvb{margin-top:10px}.lvl{font-size:13px}.goals.lv{margin:2px 0 0}.goals.lv li.lvempty{font-size:13px;border-bottom:0;padding:2px 0}
+.lvform{margin-top:12px}.lvform .vsel{max-width:96px;font-size:13px;padding:7px 4px}
 </style>
 <section data-panel="map" class="grid2">
   <div class="card" style="padding:6px"><svg id="map" viewBox="-60 0 1120 960" aria-label="Star map of five pillars, each with 1-week, 1-month and 1-year stars"></svg></div>
@@ -460,7 +462,14 @@ career:{week:[["Finish the one task that moves your main project forward","trust
 finance:{week:[["Track every expense for seven days","propriety"]],month:[["Set up an automatic transfer to savings","wisdom"],["Review subscriptions and cancel one","propriety"]],year:[["Build an emergency fund for three months of essentials","wisdom"],["Start a regular investing habit","trust"]]},
 relationships:{week:[["Call a friend or family member you miss","generosity"],["Share one phone-free meal with someone you love","propriety"]],month:[["Host or join one gathering","generosity"]],year:[["Deepen the three friendships that matter most","trust"]]},
 health:{week:[["Move for 30 minutes on four days","propriety"],["In bed by 11 on weeknights","trust"]],month:[["Cook at home most evenings","wisdom"]],year:[["Book every annual checkup","righteousness"],["Make movement a habit that survives busy seasons","trust"]]}};
-const SEEDL={spirituality:"Practice is how I live, not something I fit in",career:"Lead work I believe in",finance:"Financial independence on my own terms",relationships:"A chosen family across the places I call home",health:"Health as the capacity that sustains everything else"};
+/* long view: Now (next 3 to 12 months), 5 years (direction), 10 years (long-term vision) */
+const LV=[["now","Now","next 3 to 12 months"],["5y","5 years","direction you're building towards"],["10y","10 years","long term vision and goal setting"]],LVID=LV.map(x=>x[0]);
+const SEEDL={
+spirituality:["A steady daily practice","Study with a teacher and a sangha","Practice is how I live, not something I fit in"],
+career:["Build a portfolio that shows my best work","Lead a team or a venture","Lead work I believe in"],
+finance:["Spend with intention and save every month","Investing runs on autopilot","Financial independence on my own terms"],
+relationships:["Make time for the people closest to me","A community across work and life","A chosen family across the places I call home"],
+health:["Sleep, movement and food on a steady rhythm","Healthy habits that hold under pressure","Health as the capacity that sustains everything else"]};
 
 const $=id=>document.getElementById(id);
 function el(tag,props,...kids){const e=document.createElement(tag);Object.assign(e,props||{});e.append(...kids);return e;}
@@ -469,7 +478,7 @@ const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
 
 function fresh(blank){
   const s={version:3,names:{},goals:{},vision:{},focus:[],intention:"",checkins:[],journal:[],nextId:1};
-  P.forEach(([id,name])=>{s.names[id]=name;s.goals[id]={};s.vision[id]=blank?[]:[{id:id+":lv:0",text:SEEDL[id]}];
+  P.forEach(([id,name])=>{s.names[id]=name;s.goals[id]={};s.vision[id]=blank?[]:SEEDL[id].map((text,i)=>({id:id+":lv:"+i,span:LVID[i],text}));
     H.forEach(h=>s.goals[id][h]=blank?[]:SEED[id][h].map(([t,v],i)=>({id:id+":"+h+":"+i,text:t,done:false,v})));});
   return s;
 }
@@ -484,11 +493,11 @@ function parse(d){
     const g=d.goals[id]||{};
     if(v2){
       s.goals[id].year=cleanGoals(g.now);
-      s.vision[id]=[...cleanGoals(g.five).map(x=>({id:x.id,text:x.text+" (5 years)"})),...cleanGoals(g.ten).map(x=>({id:x.id,text:x.text+" (10 years)"}))];
+      s.vision[id]=[...cleanGoals(g.five).map(x=>({id:x.id,span:"5y",text:x.text})),...cleanGoals(g.ten).map(x=>({id:x.id,span:"10y",text:x.text}))];
     }else{
       H.forEach(h=>s.goals[id][h]=cleanGoals(g[h]));
       const lv=d.vision&&d.vision[id];
-      s.vision[id]=Array.isArray(lv)?lv.filter(x=>x&&typeof x.text==="string").slice(0,20).map(x=>({id:str(x.id,80),text:str(x.text,160)})):[];
+      s.vision[id]=Array.isArray(lv)?lv.filter(x=>x&&typeof x.text==="string").slice(0,30).map(x=>({id:str(x.id,80),span:LVID.includes(x.span)?x.span:"5y",text:str(x.text,160)})):[];
     }
   });
   const ids=new Set(P.flatMap(([id])=>H.flatMap(h=>s.goals[id][h].map(g=>g.id))));
@@ -501,7 +510,7 @@ function parse(d){
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const weekOf=date=>Math.floor((Date.parse(date+"T12:00:00")/864e5+3)/7);
 
-let S=fresh(false), sel={p:"spirituality",h:"week"}, vsel="trust";
+let S=fresh(false), sel={p:"spirituality",h:"week"}, vsel="trust", lvLast="now";
 try{const saved=parse(JSON.parse(localStorage.getItem(KEY)));if(saved)S=saved;}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}queuePush();}
 
@@ -587,13 +596,16 @@ function drawDetail(){
   input.style.flex="1";input.style.width="auto";
   const ul=el("ul",{className:"goals"},...list.map(g=>goalItem(p,h,g,{del:true})));
   const title=el("h2",{textContent:S.names[p]+" · "+HL[h]});title.style.color=color(p);
-  const lv=S.vision[p],lvIn=el("input",{type:"text",maxLength:160,placeholder:"Add to the long view…",ariaLabel:"New long-view line for "+S.names[p]});
+  const lvIn=el("input",{type:"text",maxLength:160,placeholder:"Add to the long view…",ariaLabel:"New long-view line for "+S.names[p]});
   lvIn.style.flex="1";lvIn.style.width="auto";
-  const lvList=el("ul",{className:"goals lv"},...lv.map(x=>el("li",{},el("span",{textContent:x.text}),el("button",{className:"quiet",textContent:"✕",ariaLabel:"Remove from long view: "+x.text,onclick:()=>{S.vision[p]=S.vision[p].filter(y=>y!==x);commit();}}))));
-  const lvForm=el("form",{className:"row",onsubmit:e=>{e.preventDefault();const v=lvIn.value.trim();if(!v)return;lv.push({id:p+":lv:c"+(S.nextId++),text:v});commit();$("detail").querySelector(".lv + form input").focus();}},lvIn,el("button",{textContent:"Add"}));
+  const lvSpan=el("select",{className:"vsel",ariaLabel:"Long-view horizon"},...LV.map(([v,n])=>el("option",{value:v,textContent:n})));lvSpan.value=lvLast;
+  const lvBlocks=LV.map(([sp,name,about])=>{const items=S.vision[p].filter(x=>x.span===sp);
+    return el("div",{className:"lvb"},el("div",{className:"lvl"},el("b",{textContent:name}),el("span",{className:"muted",textContent:" · "+about})),
+      el("ul",{className:"goals lv"},...(items.length?items.map(x=>el("li",{},el("span",{textContent:x.text}),el("button",{className:"quiet",textContent:"✕",ariaLabel:"Remove from long view: "+x.text,onclick:()=>{S.vision[p]=S.vision[p].filter(y=>y!==x);commit();}}))):[el("li",{className:"muted lvempty",textContent:"Nothing here yet."})])));});
+  const lvForm=el("form",{className:"row lvform",onsubmit:e=>{e.preventDefault();const v=lvIn.value.trim();if(!v)return;lvLast=lvSpan.value;S.vision[p].push({id:p+":lv:c"+(S.nextId++),span:lvSpan.value,text:v});commit();$("detail").querySelector(".lvform input").focus();}},lvSpan,lvIn,el("button",{textContent:"Add"}));
   const lvHead=el("h3",{className:"lvh",textContent:"Long view · "+S.names[p]});
   $("detail").replaceChildren(title,el("div",{className:"muted",textContent:t?`${d} of ${t} done. ☆ adds a goal to this week.`:"No goals yet. Add the first one."}),ul,form,
-    lvHead,el("div",{className:"muted",textContent:"Your 5- and 10-year vision for this pillar. The year ahead should point here."}),lvList,lvForm);
+    lvHead,el("div",{className:"muted",textContent:"The bigger picture behind this pillar. The stars above should point here."}),...lvBlocks,lvForm);
 }
 
 const allGoals=()=>P.flatMap(([p])=>H.flatMap(h=>S.goals[p][h].map(g=>({p,h,g}))));
@@ -714,7 +726,7 @@ function drawInsights(){
 function drawTable(){
   $("all").replaceChildren(el("tr",{},...["Pillar",...H.map(h=>HL[h]),"Long view"].map(t=>el("th",{textContent:t}))),...P.map(([p,,c])=>{
     const name=el("td",{textContent:S.names[p]});name.style.cssText=`color:${c};font-weight:700`;
-    const lvd=el("td",{},el("ul",{className:"goals lv"},...S.vision[p].map(x=>el("li",{},el("span",{textContent:x.text})))));lvd.style.minWidth="200px";
+    const lvd=el("td",{},...LV.map(([sp,n])=>{const items=S.vision[p].filter(x=>x.span===sp);return items.length?el("div",{},el("div",{className:"muted",textContent:n,style:"font-size:12px;margin-top:4px"}),el("ul",{className:"goals lv"},...items.map(x=>el("li",{},el("span",{textContent:x.text}))))):"";}));lvd.style.minWidth="220px";
     return el("tr",{},name,...H.map(h=>{const td=el("td",{},el("ul",{className:"goals"},...S.goals[p][h].map(g=>goalItem(p,h,g))));td.style.minWidth="220px";return td;}),lvd);
   }));
 }
