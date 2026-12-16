@@ -6,7 +6,7 @@ With Supabase set up, the app opens only for people who sign up: each person's m
 |---|---|---|
 | 1 | supabase.com | Create a new project. Note the region and the database password. |
 | 2 | SQL Editor > New query | Paste all of [`schema.sql`](schema.sql) and press Run. It creates the tables, the row-level security rules, and the private `lifepath-files` bucket. It is safe to run again. |
-| 3 | Authentication > URL Configuration | Set **Site URL** to the app's address (the Vercel address, see [Run it on Vercel](#run-it-on-vercel)) and add it under **Redirect URLs**. Confirmation and password-reset emails send people back here. |
+| 3 | Authentication > URL Configuration | Set **Site URL** to `https://smtypradhan.github.io/projects/life-path-constellation/demos/` and add the same address under **Redirect URLs**. Confirmation and password-reset emails send people back here. |
 | 4 | Authentication > Sign In / Providers > Email | Keep **Confirm email** on (recommended), and set up your own email sender: see [Sign-up emails for the beta](#sign-up-emails-for-the-beta). |
 | 5 | Project Settings > API Keys | Copy the **Project URL** and the **Publishable key** (`sb_publishable_…`, or the legacy `anon` key). Never use the secret or `service_role` key in the page. |
 | 6 | `demos/index.html` | Paste them into `SUPABASE_URL` and `SUPABASE_KEY` near the top of the script, commit, and push. |
@@ -27,20 +27,11 @@ Visitors who aren't signed in can't read or write any of it: the tables grant no
 - Signed in: every change saves to the browser and, within a second, to the account. Returning to the tab pulls changes made on another device. If two devices edit at once, the last save wins.
 - Sign out: the browser's copy is cleared, so a shared computer doesn't keep your entries.
 
-## Run it on Vercel
+## Where it runs
 
-Vercel is the app's home. The app is one static page, so Vercel serves it with no build step. The same page stays published on GitHub Pages, where it forwards visitors to Vercel.
+The app is one static page published by GitHub Pages at `https://smtypradhan.github.io/projects/life-path-constellation/demos/`. Every push to `main` updates it within a few minutes.
 
-| Step | Where | What to do |
-|---|---|---|
-| 1 | vercel.com > Add New > Project | Import `smtypradhan/smtypradhan.github.io` from GitHub. |
-| 2 | Configure Project | Set **Root Directory** to `projects/life-path-constellation/demos`. Framework Preset: **Other**. Leave Build Command and Output Directory empty. Deploy, and note the address (for example `https://lifepath-constellation.vercel.app/`). |
-| 3 | Supabase > Authentication > URL Configuration | Set **Site URL** to the Vercel address. Under **Redirect URLs** add that address and a pattern for preview deployments that matches your preview links (for example `https://lifepath-constellation-*-<your-team-slug>.vercel.app/**`; never `https://*.vercel.app/**`, which would let any Vercel site receive sign-in links). Remove the GitHub Pages address once forwarding is on. |
-| 4 | `demos/index.html` | Set `APP_URL` near the top of the page to the Vercel address, ending in `/`. Commit and push. The GitHub Pages copy then forwards to Vercel, keeping `?src=` and `#signup`, so old links and QR codes keep counting sign-ups. |
-| 5 | QR code | Make the sign-up QR code point to `<Vercel address>?src=hackathon#signup` (change `hackathon` for each event or channel). |
-| 6 | Optional: Vercel > Project > Settings > Domains | Add a custom domain, then add it to Supabase Redirect URLs and `APP_URL` too. |
-
-Every push to `main` redeploys automatically, and each pull request gets its own preview link. `vercel.json` in the app folder adds basic security headers.
+**Sign-up QR code:** point it to `https://smtypradhan.github.io/projects/life-path-constellation/demos/?src=hackathon#signup`, changing `hackathon` for each event or channel. The `src` word is saved on each new account (see [Track beta members and sign-ups](#track-beta-members-and-sign-ups)), and `#signup` opens the page at the sign-up form.
 
 ## Sign-up emails for the beta
 
