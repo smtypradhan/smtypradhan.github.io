@@ -50,6 +50,11 @@ function main() {
     }
     const lastmod = project.dateModified || project.dateStart || todayISO();
     entries.push(urlEntry(`${SITE_ORIGIN}/projects/${project.slug}/`, lastmod, "monthly", "0.8"));
+    // Live apps and changelogs hosted on this site get their own entries
+    const links = project.links || {};
+    [[links.liveUrl, "weekly", "0.9"], [links.changelogUrl, "monthly", "0.5"]].forEach(([u, freq, prio]) => {
+      if (u && u.startsWith(SITE_ORIGIN)) entries.push(urlEntry(u, lastmod, freq, prio));
+    });
     included++;
   });
 
