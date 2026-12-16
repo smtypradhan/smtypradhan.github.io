@@ -846,12 +846,10 @@ const SRC=(()=>{let v=new URLSearchParams(location.search).get("src")||"";try{v=
 let fieldPrefix="f-";
 function field(label,props){const i=el("input",props);i.id=fieldPrefix+props.name;return [el("label",{htmlFor:i.id,className:"muted",textContent:label}),i];}
 let heroModes={};
-// Open the map by itself only right after logging in here or arriving from an email link (confirm, magic link, reset); returning visits stay on the homepage.
-let openMapNext=/access_token=|[?&]code=|[?&#]type=(signup|magiclink|recovery|invite)/.test(location.hash+location.search);
 const openMap=()=>{location.hash=pendingView||"map";pendingView="";$("gateMsg").hidden=true;show();scrollTo(0,0);};
 function openAcct(mode,where){
   const hero=where==="hero"||where==="end",body=hero?$(where+"Auth"):$("acctBody"),msg=el("p",{className:"muted",role:"status"});
-  const done=()=>{if(!hero)$("acct").close();else if(user)openMap();else openMapNext=true;};
+  const done=()=>{if(hero)openMap();else $("acct").close();};
   const close=hero?"":el("button",{type:"button",textContent:"Close",onclick:()=>$("acct").close()});
   const go=m=>el("button",{type:"button",className:"link",textContent:{login:"I already have an account",signup:"Create an account",forgot:"Forgot password?"}[m],onclick:()=>openAcct(m,where)});
   if(hero)heroModes[where]=mode;
@@ -927,7 +925,7 @@ async function onAuth(ev,session){
   $("acctBtn").textContent=user?"Account":"Sign in";$("acctBtn").hidden=false;
   $("dataLine").textContent=user?"Your changes save to your account and to this browser.":"Your changes save automatically in this browser. Sign in to keep them on every device.";
   ["hero","end"].forEach(w=>{if(next)openAcct("me",w);else if(heroModes[w]==="me"||!heroModes[w])openAcct("signup",w);});
-  if(next&&(!was||was.id!==next.id)){if(openMapNext&&!$("home").hidden){openMapNext=false;openMap();}await signedIn();}
+  if(next&&(!was||was.id!==next.id)){if(!$("home").hidden&&(ev==="SIGNED_IN"||ev==="INITIAL_SESSION"))openMap();await signedIn();}
   else if(!next&&was){signedOut();location.hash="";show();}
   else if(!next&&pendingView)promptSignup();
   else if(!next)setSync("Saved in this browser");
