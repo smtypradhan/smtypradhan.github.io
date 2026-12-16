@@ -208,7 +208,7 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
     <h2>Where are you now?</h2>
     <p id="privacyLine">A preview of the map you'll build.</p>
     <div class="card nowcard">
-      <div><h3 style="margin:0 0 4px" id="youTitle">Your map today</h3><div class="muted" id="youSub"></div><svg id="youmap" viewBox="-75 -25 590 490" role="img" aria-label="Map preview: completion for each pillar and horizon, and how aligned each pillar felt at the last check-in"></svg></div>
+      <div><h3 style="margin:0 0 4px" id="youTitle">Your map today</h3><div class="muted" id="youSub"></div><svg id="youmap" viewBox="-130 -25 700 490" role="img" aria-label="Map preview: completion for each pillar and horizon, and how aligned each pillar felt at the last check-in"></svg></div>
       <div class="stats" id="youStats"></div>
     </div>
     <div id="endAuth"><div class="cta"><button class="primary" data-go="map">Open your map</button></div></div>
@@ -741,7 +741,20 @@ function render(){
   drawYou();
 }
 /* homepage: a personal version of the map */
+/* Visitors see a sample week on the homepage preview, so the rings and the felt outline show; signed-in people see their own map */
+function sampleWeek(){
+  const d=fresh(false),done={spirituality:["week:0","month:0"],career:["week:0","week:1","month:0","month:1"],finance:["week:0","month:0"],relationships:[],health:["week:0","week:1"]};
+  P.forEach(([id])=>done[id].forEach(k=>{const [h,i]=k.split(":");d.goals[id][h][+i].done=true;}));
+  const t=new Date();t.setDate(t.getDate()-t.getDay());
+  d.checkins=[{date:t.toISOString().slice(0,10),note:"",answers:{},ratings:{spirituality:4,career:2,finance:3,relationships:5,health:3}}];
+  d.focus=["career:week:0","health:week:0","relationships:week:0"];return d;
+}
 function drawYou(){
+  const visitor=configured&&!user,real=S;
+  if(visitor)S=sampleWeek();
+  try{drawYouMap(visitor);}finally{S=real;}
+}
+function drawYouMap(visitor){
   const m=$("youmap");m.replaceChildren();
   const c=220,R=[70,125,180],last=S.checkins[S.checkins.length-1],ang=i=>(72*i-90)*Math.PI/180;
   for(let i=0;i<45;i++)m.append(svg("circle",{cx:(i*137.5)%440,cy:(i*i*53.7)%440,r:.5+(i%3)*.3,fill:"#fff",opacity:.1+(i%5)*.05}));
@@ -764,8 +777,8 @@ function drawYou(){
   const low=last?P.map(([id])=>[id,last.ratings[id]]).sort((a,b)=>a[1]-b[1])[0]:byP[byP.length-1],wv=V[week()%V.length];
   const example=JSON.stringify(S.goals)===JSON.stringify(fresh(false).goals);
   const name=user&&user.user_metadata&&user.user_metadata.display_name;
-  $("youTitle").textContent=name?name+"'s map today":"Your map today";
-  $("youSub").textContent=example?(user?"This is the example map. Make it yours and this view follows you.":"Every new account starts from this example map, ready to make your own."):last?"Rings show goals done. The gold outline is how aligned each pillar felt on "+last.date+".":"Rings show goals done. Check in to add how each pillar felt.";
+  $("youTitle").textContent=visitor?"A sample week":name?name+"'s map today":"Your map today";
+  $("youSub").textContent=visitor?"Rings show goals done. The gold outline is how aligned each pillar felt at the weekly check-in. Career got the most done but felt least aligned.":example?(user?"This is the example map. Make it yours and this view follows you.":"Every new account starts from this example map, ready to make your own."):last?"Rings show goals done. The gold outline is how aligned each pillar felt on "+last.date+".":"Rings show goals done. Check in to add how each pillar felt.";
   const stat=(k,v)=>el("div",{},k,el("b",{textContent:v}));
   $("youStats").replaceChildren(stat("Goals done",d+" of "+t),stat("Strongest pillar",byP[0][1]?S.names[byP[0][0]]+" · "+byP[0][1]+"%":"None done yet"),
     stat(last?"Felt least aligned":"Needs attention",last?S.names[low[0]]+" · "+low[1]+"/5":"Check in to see"),stat("Virtue of the week",wv[1]),
