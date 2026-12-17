@@ -53,9 +53,14 @@ function buildJsonLd(project) {
     keywords: (project.seo && project.seo.keywords || []).join(", ")
   };
   if (type === "SoftwareApplication") {
-    base.applicationCategory = "WebApplication";
+    const seo = project.seo || {};
+    base.applicationCategory = seo.applicationCategory || "WebApplication";
     base.operatingSystem = "Web";
     base.offers = { "@type": "Offer", price: "0", priceCurrency: "USD" };
+    if (seo.alternateName) base.alternateName = seo.alternateName;
+    if (seo.softwareVersion) base.softwareVersion = seo.softwareVersion;
+    if (project.links && project.links.liveUrl) base.installUrl = project.links.liveUrl;
+    if (project.links && project.links.changelogUrl) base.releaseNotes = project.links.changelogUrl;
   }
   Object.keys(base).forEach((k) => { if (base[k] == null || base[k] === "") delete base[k]; });
   return JSON.stringify(base, null, 2);
@@ -97,6 +102,7 @@ function renderLinks(links) {
   if (links.liveUrl) buttons.push(`<a class="btn btn--primary" href="${esc(links.liveUrl)}">View live demo</a>`);
   if (links.repoUrl) buttons.push(`<a class="btn" href="${esc(links.repoUrl)}">View code</a>`);
   if (links.demoVideoUrl) buttons.push(`<a class="btn" href="${esc(links.demoVideoUrl)}">Watch demo</a>`);
+  if (links.changelogUrl) buttons.push(`<a class="btn" href="${esc(links.changelogUrl)}">Changelog</a>`);
   return buttons.length ? `<div class="project-links">${buttons.join("\n")}</div>` : "";
 }
 

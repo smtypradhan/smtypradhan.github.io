@@ -3,8 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Changelog · Lifepath Constellation</title>
-<meta name="description" content="What's new in Lifepath Constellation. Version 1.0: the hackathon beta launch.">
+<title>Changelog · Anchor</title>
+<meta name="description" content="What's new in Anchor, the life map and weekly ritual for a life that feels aligned. Version 2.0 adds the weekly ritual, calendar reminders, a reflection summary, share cards and an installable app.">
+<link rel="canonical" href="https://smtypradhan.github.io/projects/life-path-constellation/demos/changelog.html">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Anchor">
+<meta property="og:title" content="What's new in Anchor 2.0">
+<meta property="og:description" content="A guided weekly ritual, calendar reminders, a reflection summary, share cards and an installable app.">
+<meta property="og:url" content="https://smtypradhan.github.io/projects/life-path-constellation/demos/changelog.html">
+<meta property="og:image" content="https://smtypradhan.github.io/projects/life-path-constellation/demos/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://smtypradhan.github.io/projects/life-path-constellation/demos/og.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&display=swap">
 <style>
@@ -23,6 +38,8 @@ h1{font-size:clamp(32px,6vw,46px);margin-bottom:10px}
 .rel{position:relative;padding-left:28px;border-left:1px solid var(--line);padding-bottom:40px}
 .rel:last-of-type{padding-bottom:8px}
 .rel::before{content:"";position:absolute;left:-6px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--s2);border:1px solid var(--mut)}
+.rel.past::before{background:var(--s2)!important;border-color:var(--mut)!important;box-shadow:none!important}
+.rel.past .tag{background:none!important;border-color:var(--line)!important;color:var(--tx2)!important}
 .rel.v1::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px rgba(240,196,84,.15)}
 .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:13px}
 .tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--tx2)}
@@ -43,14 +60,46 @@ li b{color:var(--tx)}
 <body>
 <div class="wrap">
   <nav class="top" aria-label="Site">
-    <a class="brand" href="./">Lifepath Constellation</a>
+    <a class="brand" href="./" style="display:inline-flex;align-items:center;gap:8px"><img src="icons/favicon.svg" alt="" width="22" height="22">Anchor</a>
     <a href="./?src=changelog#signup">Join the beta →</a>
   </nav>
 
   <h1>Changelog</h1>
-  <p class="lede">How Lifepath grew from a personal plan into a shared beta: a map of five pillars around you, guided by five virtues, that you return to every week.</p>
+  <p class="lede">How Anchor (first called Lifepath Constellation) grew from a personal plan into a shared beta: a map of five pillars around you, guided by five virtues, that you return to every week.</p>
 
-  <section class="rel v1" aria-labelledby="v1">
+  <section class="rel v1" aria-labelledby="v2">
+    <div class="meta"><span class="tag">v2.0</span><time datetime="2026-12">December 2026</time><span>Anchor</span></div>
+    <h2 id="v2">Version 2: Anchor</h2>
+    <p>Lifepath Constellation is now <b style="color:var(--tx)">Anchor</b>: a life map and a weekly ritual for busy people who want their work, health and relationships to feel aligned. The map keeps its name, the Constellation.</p>
+
+    <div class="card">
+      <h3>Weekly ritual</h3>
+      <ul>
+        <li><b>A guided ten-minute ritual</b> in five steps: look back, rate how each pillar felt, set an intention, choose three focus stars, done.</li>
+        <li><b>A fresh week in one tap:</b> clear the 1-week goals you finished, or uncheck them all for habits you repeat.</li>
+        <li><b>Calendar reminder:</b> a repeating event for Apple Calendar, Outlook or Google Calendar, on the day and time you choose.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Reflection</h3>
+      <ul>
+        <li><b>Your week in words:</b> a plain-language summary of your alignment, what you got done, which pillar was busy but not aligned, and which virtues you practiced.</li>
+        <li><b>Worked out on your device.</b> Nothing about your week is sent to an AI service.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Share and install</h3>
+      <ul>
+        <li><b>Share card:</b> save or share your constellation as an image. Goal text is never included, and you choose whether to show names, progress or your intention.</li>
+        <li><b>Install Anchor</b> on your phone or computer. It opens full screen like an app and works offline.</li>
+        <li><b>Better link previews</b> when you share Anchor, with a new icon and social image.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="rel v1 past" aria-labelledby="v1">
     <div class="meta"><span class="tag">v1.0</span><time datetime="2026-12-16">16 December 2026</time><span>Hackathon beta launch</span></div>
     <h2 id="v1">Version 1: the beta opens</h2>
     <p>Lifepath is now an app you sign up for, with your own private map. Scan the QR code at the hackathon to be one of the first beta members.</p>
@@ -116,7 +165,7 @@ li b{color:var(--tx)}
   <section class="rel" aria-labelledby="v02">
     <div class="meta"><span class="tag">v0.2</span><time datetime="2026-11-14">November 2026</time></div>
     <h2 id="v02">Part of the portfolio</h2>
-    <p>Lifepath got its own project page and case study on this site.</p>
+    <p>The app got its own project page and case study on this site.</p>
   </section>
 
   <section class="rel" aria-labelledby="v01">
@@ -125,7 +174,7 @@ li b{color:var(--tx)}
     <p>A personal life plan redrawn as a constellation map: five pillars, goals as stars, a table view, a color-blind-safe palette, and a save file to keep your map.</p>
   </section>
 
-  <p class="muted">Designed and built solo. <a href="./">Back to Lifepath</a></p>
+  <p class="muted">Designed and built solo. <a href="./">Back to Anchor</a></p>
 </div>
 </body>
 </html>
