@@ -1,0 +1,68 @@
+{
+  "id": "analyst-interview-gym",
+  "slug": "analyst-interview-gym",
+  "title": "Analyst Interview Gym",
+  "cardTag": "Data & AI · Prep tool",
+  "tagline": "A practice gym for data analyst interviews: quizzes, games, industry cases, talking guides and six AI coach agents, with a weekly progress view.",
+  "summary": "Analyst Interview Gym turns data analyst interview prep into a tracked, repeatable habit. It covers SQL, stats and experimentation, Python and spreadsheets, BI and storytelling, and behavioral and case questions, with 40 quiz questions, four games, six industry case drills, seven talking guides and six AI coach agents. Sign in with an email link to save results and review each week.",
+  "audienceHooks": {
+    "recruiter": "Built and shipped an interview-prep product end to end: content design across SQL, experimentation, Python, BI and cases, a local-first web app, Supabase auth with row-level security, and a weekly progress view, tested in a headless browser and verified against the database.",
+    "consultant": "Turns interview prep into a system: diagnose weak topics, drill with feedback, rehearse under realistic pressure, and review weekly with an if-then plan, designed around habit research rather than fragile daily streaks."
+  },
+  "category": "Data & AI",
+  "tags": [
+    "interview-prep",
+    "sql",
+    "experimentation",
+    "data-storytelling",
+    "habit-design",
+    "supabase",
+    "javascript",
+    "ai-assisted-build"
+  ],
+  "status": "shipped",
+  "publishReady": true,
+  "featured": false,
+  "order": 6,
+  "dateStart": "2026-12-20",
+  "dateEnd": null,
+  "dateModified": "2026-12-20",
+  "role": "Builder and content designer: interview content, game and quiz design, habit and progress design, data model, auth and security rules, and launch.",
+  "technologies": [
+    { "name": "HTML5 / CSS3", "category": "language" },
+    { "name": "Vanilla JavaScript", "category": "language" },
+    { "name": "SQL (Postgres)", "category": "language" },
+    { "name": "Supabase (Auth, Postgres, row-level security)", "category": "tool" },
+    { "name": "GitHub Pages", "category": "tool" },
+    { "name": "Claude (AI coach agents)", "category": "ai-tool" }
+  ],
+  "caseStudy": {
+    "problem": "Analyst interviews grade how you think out loud across SQL, statistics, Python, BI and business cases, but most prep is passive reading with no feedback and no way to see progress over weeks.",
+    "approach": [
+      "Mapped the interview loop and question groups from DataCamp's data analyst interview guide, then added the spreadsheet, experimentation and storytelling drills it covers only briefly.",
+      "Wrote 40 quiz questions with explanations across five topics, four short games, six industry case drills and seven talking guides.",
+      "Defined six AI coach agents, each running a one-question-at-a-time mock interview that ends with a scorecard.",
+      "Researched habit design and chose a weekly goal in active days with a minimum viable day, instead of a daily streak that punishes one missed day.",
+      "Built the app local-first so it works with no account, then added optional sign-in and sync on Supabase, with row-level security on every table and export and delete controls.",
+      "Checked the pages in a simulated browser and tested the database rules for cross-user access before launch."
+    ],
+    "solution": "A web app with a roadmap, quiz drill, games, cases, talking guides and AI coach prompts. Signed-in users get a Weekly tab showing active days against a goal, accuracy by topic, a three-line weekly review with an if-then plan, and a log of coach scorecards.",
+    "impactMetrics": [
+      { "label": "Practice content", "value": "40 + 4 + 6", "description": "quiz questions, games and industry cases" },
+      { "label": "AI coach agents", "value": "6", "description": "SQL, stats, Python and Excel, BI, behavioral and case interviewers with scorecards" },
+      { "label": "Data control", "value": "Export + delete", "description": "local-first by default, with account deletion and a data export" }
+    ],
+    "learnings": "Tracking inputs beats tracking outcomes, so the weekly view counts active days rather than offers or streaks. Making the app work without an account first kept sign-up optional and the privacy story simple."
+  },
+  "links": {
+    "liveUrl": "https://smtypradhan.github.io/analyst-interview-gym/",
+    "repoUrl": "https://github.com/smtypradhan/analyst-interview-gym",
+    "caseStudyUrl": "/projects/analyst-interview-gym/"
+  },
+  "coverImage": {},
+  "seo": {
+    "schemaType": "SoftwareApplication",
+    "applicationCategory": "EducationalApplication",
+    "keywords": ["data analyst interview prep", "SQL interview practice", "A/B testing interview questions", "AI mock interview", "analytics interview quiz"]
+  }
+}
