@@ -346,10 +346,6 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
     <button data-view="focus">Action</button>
     <button data-view="reflect">Reflection</button>
     <button data-view="virtues">Virtues</button>
-    <button data-view="insights">Insights</button>
-    <button data-view="table">Table</button>
-    <button data-view="files">Files</button>
-    <button data-view="data">Data</button>
   </nav>
   <button id="acctBtn" hidden>Sign in</button>
 </header>
@@ -380,12 +376,7 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
     <h2 style="margin-top:18px">Focus stars <span class="muted">(up to 3)</span></h2>
     <ul class="goals" id="focusList"></ul>
   </div>
-  <div class="card ritualcard">
-    <h2>Weekly ritual</h2>
-    <p class="muted">Ten minutes, once a week: look back, rate how each pillar felt, set an intention and choose three focus stars.</p>
-    <p class="muted" id="ritualLast"></p>
-    <div class="row"><button class="primary" id="ritualBtn" type="button">Start the weekly ritual</button><button id="remBtn" type="button">Add a calendar reminder</button></div>
-  </div>
+    <div><button id="remBtn" type="button">Add a calendar reminder</button></div>
   </div>
 </section>
 
@@ -401,6 +392,7 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 <section data-panel="virtues" class="grid2" hidden>
   <div class="card" style="padding:6px"><svg id="compass" viewBox="0 0 600 640" aria-label="Compass of five virtues with the goals tied to each"></svg></div>
   <div class="card" id="vdetail"></div>
+  <div class="card under" id="tracker"><h2>Your virtue tracker</h2><p class="muted">Counts the goals you finish, the writing you save from a virtue prompt and your check-in answers. It runs on your device.</p><div class="scroll"><table id="vtrack"></table></div><p id="vnudge"></p><button type="button" class="primary" id="vgo">Write about it</button></div>
 </section>
 
 <style>
@@ -569,9 +561,10 @@ th{color:var(--mut);font-size:12px}
 <dialog id="ritualDlg" class="dlg wide" aria-labelledby="ritualTitle"><div id="ritualBody"></div></dialog>
 <dialog id="remDlg" class="dlg" aria-labelledby="remTitle">
   <h2 id="remTitle">Weekly reminder</h2>
-  <p class="muted">A repeating 15-minute event for your weekly ritual, with a link back to Anchor.</p>
+  <p class="muted">A repeating 15-minute event to set your intention, with a link back to Anchor.</p>
   <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label for="remDay">Day</label><select id="remDay" class="fld"></select></div><div style="flex:1"><label for="remTime">Time</label><input type="time" id="remTime" class="fld" value="18:00"></div></div>
-  <div class="row" style="margin-top:16px"><button class="primary" id="remIcs" type="button">Download calendar file</button><button id="remGoogle" type="button">Google Calendar</button></div>
+  <div class="row" style="margin-top:16px"><button class="primary" id="remIcs" type="button">iCloud / Apple Calendar</button><button id="remGoogle" type="button">Google Calendar</button></div>
+  <p class="muted">The Apple option downloads an event file. Open it to add it to your calendar.</p>
   <p class="muted" id="remMsg" role="status"></p>
   <form method="dialog" class="row" style="justify-content:flex-end"><button>Close</button></form>
 </dialog>
@@ -645,7 +638,7 @@ function fresh(blank){
 }
 /* Accepts this app's backups. Version 2 used Now / 5-year / 10-year: Now goals become 1-year goals,
    and 5- and 10-year goals become each pillar's long view. */
-const cleanGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.text==="string").map(g=>({id:str(g.id,80),text:str(g.text,140),done:!!g.done,v:VID.includes(g.v)?g.v:""})):[];
+const cleanGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.text==="string").map(g=>({id:str(g.id,80),text:str(g.text,140),done:!!g.done,v:VID.includes(g.v)?g.v:"",at:str(g.at,10)})):[];
 function parse(d){
   if(!d||typeof d!=="object"||!d.goals||(d.version!==2&&d.version!==3))return null;
   const s=fresh(true),v2=d.version===2;
@@ -703,7 +696,7 @@ const pct=([d,t])=>t?Math.round(d/t*100):0;
 const color=id=>P.find(p=>p[0]===id)[2];
 
 function goalItem(p,h,g,opts){
-  const cb=el("input",{type:"checkbox",checked:g.done,ariaLabel:"Done: "+g.text,onchange:()=>{g.done=cb.checked;commit();}});
+  const cb=el("input",{type:"checkbox",checked:g.done,ariaLabel:"Done: "+g.text,onchange:()=>{g.done=cb.checked;g.at=g.done?today():"";commit();}});
   const vi=vinfo(g.v),dot=el("i",{className:"vdot",title:vi?vi[1]:"No virtue yet"});
   dot.style.cssText=vi?`background:${vi[2]}`:"border:1px dashed #55565f";
   const li=el("li",{className:g.done?"done":""},cb,dot,el("span",{textContent:g.text}));
@@ -713,7 +706,7 @@ function goalItem(p,h,g,opts){
   star.setAttribute("aria-pressed",on);star.setAttribute("aria-label",(on?"Unfocus: ":"Focus: ")+g.text);
   li.append(star);
   const nf=files.filter(f=>f.goal_id===g.id).length;
-  if(nf)li.append(el("button",{className:"quiet",textContent:"📎"+nf,title:nf+" file"+(nf>1?"s":""),ariaLabel:nf+" files for: "+g.text,onclick:()=>{location.hash="files";show();}}));
+  if(false&&nf)li.append(el("button",{className:"quiet",textContent:"📎"+nf,title:nf+" file"+(nf>1?"s":""),ariaLabel:nf+" files for: "+g.text,onclick:()=>{location.hash="files";show();}}));
   if(opts&&opts.del){
     const s=el("select",{className:"vsel",ariaLabel:"Virtue for: "+g.text,onchange:()=>{g.v=s.value;commit();}},el("option",{value:"",textContent:"Virtue…"}),...V.map(v=>el("option",{value:v[0],textContent:v[1]})));
     s.value=g.v||"";li.append(s);
@@ -795,6 +788,23 @@ function drawCompass(){
   const un=goals.filter(x=>!x.g.v).length;
   m.append(svg("text",{x:c,y:625,fill:"#918f88","font-size":13,"text-anchor":"middle"},un?un+" goals not yet tied to a virtue":"Every goal is tied to a virtue"));
 }
+/* Virtue tracker: what you did for each virtue in the last 7 days, and which one needs attention */
+let nudge="trust";
+function drawTracker(){
+  const d=new Date();d.setDate(d.getDate()-6);
+  const from=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const goals=allGoals().map(x=>x.g);
+  const rows=V.map(([id,name,col])=>{
+    const done=goals.filter(g=>g.v===id&&g.done),g=done.filter(x=>x.at>=from).length,w=S.journal.filter(j=>j.v===id&&j.date>=from).length,a=S.checkins.filter(c=>c.date>=from&&c.answers&&c.answers[id]).length;
+    return {id,name,col,g,w,a,week:g+w+a,all:done.length};});
+  const tr=(tag,cells)=>el("tr",{},...cells.map(x=>el(tag,{textContent:x})));
+  $("vtrack").replaceChildren(tr("th",["Virtue","Goals done, 7 days","Writing, 7 days","Check-ins, 7 days","Goals done, all time"]),...rows.map(r=>{const row=tr("td",[r.name,r.g,r.w,r.a,r.all].map(String));row.firstChild.style.cssText="border-left:3px solid "+r.col;return row;}));
+  const low=rows.slice().sort((a,b)=>a.week-b.week||a.all-b.all)[0],hit=rows.filter(r=>r.week).length;
+  nudge=low.id;
+  $("vnudge").textContent=hit+" of 5 virtues touched in the last 7 days. "+(low.week?"Lightest: ":"Not yet: ")+low.name+". "+VQ[low.id][0];
+  $("vgo").textContent="Write about "+low.name;
+}
+$("vgo").onclick=()=>{location.hash="reflect";show();dispatchEvent(new CustomEvent("virtue-prompt",{detail:nudge}));};
 function drawVirtue(){
   const [id,name,col,,,about]=vinfo(vsel),mine=allGoals().filter(x=>x.g.v===id);
   const title=el("h2",{textContent:name});title.style.color=col;
@@ -897,7 +907,7 @@ function buildNames(){
 }
 
 function render(){
-  drawMap();drawDetail();drawCompass();drawVirtue();drawFocus();drawReflect();drawInsights();drawSummary();drawTable();drawFiles();
+  drawMap();drawDetail();drawCompass();drawVirtue();drawTracker();drawFocus();drawReflect();drawInsights();drawSummary();drawTable();drawFiles();
   const [d,t]=count(P.flatMap(([id])=>H.flatMap(h=>S.goals[id][h])));
   $("xpFill").style.width=pct([d,t])+"%";$("xpText").textContent=d+" / "+t+" goals";
   drawYou();
@@ -961,7 +971,7 @@ function promptSignup(text){
   const i=$("heroAuth").querySelector("input[type=email]");if(i)i.focus({preventScroll:true});
 }
 function show(){
-  const names=["map","virtues","focus","reflect","insights","table","files","data"];
+  const names=["map","virtues","focus","reflect"];
   let v=names.includes(location.hash.slice(1))?location.hash.slice(1):"home";
   if(v!=="home"&&gated()){pendingView=v;v="home";history.replaceState(null,"",location.pathname+location.search);promptSignup();}
   $("home").hidden=v!=="home";$("appwrap").hidden=v==="home";
@@ -1024,7 +1034,7 @@ function openAcct(mode,where){
     const out=el("button",{type:"button",textContent:"Sign out",onclick:async()=>{busy(out,true);if(pushT||pushing)await push();await sb.auth.signOut();if(!hero)$("acct").close();}});
     const name=user.user_metadata&&user.user_metadata.display_name;
     kids=hero?[el("h2",{textContent:name?"Welcome back, "+name:"Welcome back"}),el("p",{className:"muted",textContent:"Signed in as "+(user.email||"")+". Your map is saved to your account."}),el("div",{className:"row"},el("button",{className:"primary",type:"button",textContent:"Open your map",onclick:openMap}),out)]
-      :[el("h2",{id:"acctTitle",textContent:name?"Hi, "+name:"Your account"}),el("p",{textContent:user.email||""}),el("p",{className:"muted",textContent:"Your map, check-ins and files are saved to your account and follow you to any device where you sign in. Only you can see them."}),el("div",{className:"row"},out,close)];
+      :[el("h2",{id:"acctTitle",textContent:name?"Hi, "+name:"Your account"}),el("p",{textContent:user.email||""}),el("p",{className:"muted",textContent:"Your map and check-ins are saved to your account and follow you to any device where you sign in. Only you can see them."}),el("div",{className:"row"},out,close)];
   }else if(mode==="login"||mode==="signup"){
     const up=mode==="signup",btn=el("button",{className:"primary",type:"submit",textContent:up?"Create account":"Log in"});
     const f=el("form",{onsubmit:async e=>{
@@ -1039,7 +1049,7 @@ function openAcct(mode,where){
       ...field("Email",{name:"email",type:"email",required:true,autocomplete:"email"}),
       ...field("Password",{name:"password",type:"password",required:true,minLength:8,autocomplete:up?"new-password":"current-password"}),
       el("p",{className:"row"},btn,close),msg);
-    kids=[el("h2",{id:"acctTitle",textContent:up?"Create your free account":"Log in"}),el("p",{className:"muted",textContent:up?"Your map, check-ins, journal and files stay private to you and follow you on every device.":"Welcome back."}),f,el("div",{className:"row"},hero?"":go(up?"login":"signup"),up?"":go("forgot"))];
+    kids=[el("h2",{id:"acctTitle",textContent:up?"Create your free account":"Log in"}),el("p",{className:"muted",textContent:up?"Your map, check-ins and journal stay private to you and follow you on every device.":"Welcome back."}),f,el("div",{className:"row"},hero?"":go(up?"login":"signup"),up?"":go("forgot"))];
     if(hero){const tab=(m,label)=>{const b=el("button",{type:"button",textContent:label,onclick:()=>openAcct(m,where)});b.setAttribute("aria-pressed",m===mode);return b;};
       kids.unshift(el("div",{className:"tabs",role:"group",ariaLabel:"Sign up or log in"},tab("signup","Sign up"),tab("login","Log in")));}
   }else if(mode==="forgot"){
@@ -1204,7 +1214,7 @@ function summarize(st){
 function drawSummary(){
   const box=$("summary");if(!box)return;const s=summarize(S);
   box.replaceChildren(el("p",{className:"sumhead",textContent:s.headline}),el("ul",{className:"sumlist"},...s.lines.map(t=>el("li",{textContent:t}))));
-  const r=S.ritual&&S.ritual.last;$("ritualLast").textContent=r?"Last ritual: "+r+(weekOf(r)===week()?" (this week)":""):"You haven't done a ritual yet.";
+  const r=S.ritual&&S.ritual.last;if($("ritualLast"))$("ritualLast").textContent=r?"Last ritual: "+r+(weekOf(r)===week()?" (this week)":""):"You haven't done a ritual yet.";
 }
 $("sumCopy").onclick=async()=>{const s=summarize(S),t="My week in Anchor\n"+s.headline+"\n"+s.lines.map(l=>"• "+l).join("\n");
   try{await navigator.clipboard.writeText(t);$("sumMsg").textContent="Copied.";}catch(e){$("sumMsg").textContent="Copy isn't available in this browser.";}};
@@ -1272,14 +1282,14 @@ function finishRitual(){
   S.checkins=S.checkins.filter(c=>c.date!==date).concat({date,note:rit.note.trim().slice(0,1000),answers:{},ratings:{...rit.ratings}});
   S.ritual={last:date};commit();
 }
-$("ritualBtn").onclick=startRitual;$("ritualBtn2").onclick=startRitual;
+$("ritualBtn2").onclick=startRitual;
 
 /* ---- Calendar reminder: an .ics file or a Google Calendar link, repeating weekly ---- */
 const DAYS=[["SU","Sunday"],["MO","Monday"],["TU","Tuesday"],["WE","Wednesday"],["TH","Thursday"],["FR","Friday"],["SA","Saturday"]];
 function nextAt(day,time){const [hh,mm]=time.split(":").map(Number),d=new Date();d.setHours(hh,mm,0,0);let add=(day-d.getDay()+7)%7;if(add===0&&d<new Date())add=7;d.setDate(d.getDate()+add);return d;}
 const icsDate=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
 function reminderParts(){const day=+$("remDay").value,time=$("remTime").value||"18:00",start=nextAt(day,time),end=new Date(start.getTime()+15*60000);return {day,start,end};}
-const REM_TITLE="Anchor: weekly ritual",REM_TEXT="Ten minutes to look back, check how each pillar felt, set an intention and choose three focus stars. Open Anchor: "+APP_URL+"#map";
+const REM_TITLE="Anchor: set your intention",REM_TEXT="A few minutes to look at your map and set how you want to show up this week. Open Anchor: "+APP_URL+"#map";
 function openReminder(){$("remMsg").textContent="";$("remDlg").showModal();}
 $("remIcs").onclick=()=>{
   const {day,start,end}=reminderParts(),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
@@ -1433,6 +1443,7 @@ $("replay").onclick=()=>{t=0;paused=false;$("pause").textContent="Pause";};
   };
   $("flowStart").onclick=()=>{if(iv){stop();$("flowMsg").textContent="Paused.";}else{start();ta.focus();}};
   $("flowNew").onclick=()=>{pi++;prompt();};
+  addEventListener("virtue-prompt",e=>{const i=all.findIndex(x=>x[0].toLowerCase()===e.detail);if(i>=0){pi=i;prompt();ta.focus();}});
   $("flowKeep").onclick=()=>{const line=ta.value.split("\n").map(x=>x.trim()).find(Boolean);if(!line)return;S.intention=line.slice(0,200);commit();$("flowKeep").hidden=true;$("flowMsg").textContent="Saved as this week's intention. You'll find it under Set Intention.";};
   $("flowClear").onclick=()=>{const go=()=>{ta.value="";try{localStorage.removeItem(FK);}catch(e){}stop();left=T;paint();words();stop();$("flowKeep").hidden=true;canSave();$("flowMsg").textContent="Drafts stay in this browser until you save them to your journal.";};if(ta.value.trim())confirmThen("Clear your writing? It can't be brought back.",go,"Clear");else go();};
 })();
