@@ -49,12 +49,19 @@ function main() {
       return;
     }
     const lastmod = project.dateModified || project.dateStart || todayISO();
-    entries.push(urlEntry(`${SITE_ORIGIN}/projects/${project.slug}/`, lastmod, "monthly", "0.8"));
-    // Live apps and changelogs hosted on this site get their own entries
     const links = project.links || {};
-    [[links.liveUrl, "weekly", "0.9"], [links.changelogUrl, "monthly", "0.5"]].forEach(([u, freq, prio]) => {
-      if (u && u.startsWith(SITE_ORIGIN)) entries.push(urlEntry(u, lastmod, freq, prio));
-    });
+    // The project page: the generated case study, or wherever caseStudyUrl points
+    // (e.g. a project whose card opens its live demo instead).
+    let pageUrl = links.caseStudyUrl || `/projects/${project.slug}/`;
+    if (pageUrl.startsWith("/")) pageUrl = SITE_ORIGIN + pageUrl;
+    const seen = new Set();
+    const add = (u, freq, prio) => {
+      if (u && u.startsWith(SITE_ORIGIN) && !seen.has(u)) { seen.add(u); entries.push(urlEntry(u, lastmod, freq, prio)); }
+    };
+    // Live apps and changelogs hosted on this site get their own entries
+    add(links.liveUrl, "weekly", "0.9");
+    add(pageUrl, "monthly", "0.8");
+    add(links.changelogUrl, "monthly", "0.5");
     included++;
   });
 
