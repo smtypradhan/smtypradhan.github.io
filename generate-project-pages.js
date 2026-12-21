@@ -99,6 +99,7 @@ function renderOutcome(outcome) {
 function renderLinks(links) {
   if (!links) return "";
   const buttons = [];
+  if (links.deckUrl) buttons.push(`<a class="btn btn--primary" href="${esc(links.deckUrl)}" target="_blank" rel="noopener">View pitch deck</a>`);
   if (links.liveUrl) buttons.push(`<a class="btn btn--primary" href="${esc(links.liveUrl)}">View live demo</a>`);
   if (links.repoUrl) buttons.push(`<a class="btn" href="${esc(links.repoUrl)}">View code</a>`);
   if (links.demoVideoUrl) buttons.push(`<a class="btn" href="${esc(links.demoVideoUrl)}">Watch demo</a>`);
