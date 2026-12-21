@@ -835,7 +835,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 
 /* LISTENING (Spotify playlist) */
 .listen-grid {
-  display: grid; grid-template-columns: 1fr 2fr; gap: var(--block-gap);
+  display: grid; grid-template-columns: 2fr 1fr; gap: var(--block-gap);
   align-items: center;
 }
 .listen-note { color: var(--gray-2); line-height: 1.6; }
