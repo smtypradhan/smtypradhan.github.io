@@ -231,7 +231,11 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
 .stack{max-width:640px;margin:0 auto;display:grid;gap:16px}.stack[hidden]{display:none}
 .under{grid-column:1/-1}
 .weekly summary{cursor:pointer;font-weight:700;margin-bottom:12px}.weekly .card{margin-bottom:16px}
-#gLog p{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--s2);width:fit-content;max-width:90%}#gLog p.me{margin-left:auto;background:none;border:1px solid var(--gold)}
+#gRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+.grow{border:1px solid;border-radius:12px;padding:10px 12px 12px;margin:0;min-width:0}.grow input[type=text]{margin-top:6px}
+.gopts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0;font-size:13px;color:var(--tx2)}
+.grow summary{cursor:pointer;font-size:13px;color:var(--mut)}
+#gForm>label{display:block;margin-top:8px}
 </style>
 </head>
 <body>
@@ -369,10 +373,16 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 <section data-panel="map" class="grid2">
   <div class="card under" id="guide">
     <h2>Intention guide</h2>
-    <p class="muted">Three short questions, then a draft you can edit. It uses your own map and runs on your device.</p>
-    <div id="gLog" aria-live="polite"></div>
-    <div id="gAsk"></div>
-    <button type="button" class="primary" id="gStart">Help me set my intention</button>
+    <p class="muted">Set an intention for your whole life in one pass. Fill in all five areas, or mark an area as resting.</p>
+    <form id="gForm">
+      <div id="gRows"></div>
+      <label for="gShow" class="muted">How do you want to show up across all of it?</label>
+      <select id="gShow" class="vsel wide"></select>
+      <label for="gDraft" class="muted">Your intention for the week</label>
+      <textarea id="gDraft" rows="3" maxlength="200"></textarea>
+      <div class="row" style="margin-top:10px"><button type="submit" class="primary" id="gSave">Save everything</button><span class="muted" id="gCount" role="status"></span></div>
+      <p class="muted" id="gMsg" role="status"></p>
+    </form>
   </div>
   <div class="card" style="padding:6px"><svg id="map" viewBox="-60 0 1120 960" aria-label="Star map of five pillars, each with 1-week, 1-month and 1-year stars"></svg><div class="row" style="justify-content:flex-end;padding:0 8px 8px"><button id="shareBtn" type="button">Share map card</button></div></div>
   <div class="card" id="detail"></div>
@@ -795,44 +805,56 @@ function drawCompass(){
   const un=goals.filter(x=>!x.g.v).length;
   m.append(svg("text",{x:c,y:625,fill:"#918f88","font-size":13,"text-anchor":"middle"},un?un+" goals not yet tied to a virtue":"Every goal is tied to a virtue"));
 }
-/* Intention guide: a short scripted conversation that drafts an intention from the person's answers and map */
+/* Intention guide: all five pillars on one screen, saved to the map in one go */
 const Q=[["trust","True to my word"],["generosity","Generous"],["propriety","Respectful"],["righteousness","Courageous"],["wisdom","Clear-headed"]];
-function intentionGuide(){
-  const log=$("gLog"),ask=$("gAsk"),a={};
-  log.replaceChildren();$("gStart").hidden=true;
-  const say=(text,me)=>log.append(el("p",{textContent:text,className:me?"me":""}));
-  const chips=(list,then)=>ask.replaceChildren(el("div",{className:"row"},...list.map(([v,label])=>el("button",{type:"button",textContent:label,onclick:()=>{say(label,true);then(v,label);}}))));
-  say("Take one breath. Which part of your life needs you most this week?");
-  chips(P.map(([id])=>[id,S.names[id]]),(pid,area)=>{
-    a.p=pid;a.area=area;
-    say("How do you want to show up there?");
-    chips(Q,(v,how)=>{
-      a.v=v;a.how=how.toLowerCase();
-      say("What might get in the way? Type it, or skip.");
-      const input=el("input",{type:"text",maxLength:60,placeholder:"For example: long work days",ariaLabel:"What might get in the way"});
-      const next=text=>{say(text||"Skip",true);a.block=text;draft();};
-      ask.replaceChildren(el("form",{onsubmit:e=>{e.preventDefault();next(input.value.trim());}},input,el("div",{className:"row"},el("button",{type:"submit",className:"primary",textContent:"Draft it"}),el("button",{type:"button",textContent:"Skip",onclick:()=>next("")}))));
-      input.focus();
-    });
+const gRows=[];
+function buildGuide(){
+  $("gShow").replaceChildren(...Q.map(([v,l])=>el("option",{value:v,textContent:l})));
+  P.forEach(([id,,col],i)=>{
+    const field=(h,ph)=>el("input",{type:"text",maxLength:140,placeholder:ph,ariaLabel:id+" "+HL[h]});
+    const r={id,week:field("week","This week I will\u2026"),month:field("month","In a month (optional)"),year:field("year","In a year (optional)"),
+      v:el("select",{className:"vsel",ariaLabel:id+" virtue"},...V.map(([v,n])=>el("option",{value:v,textContent:n}))),
+      rest:el("input",{type:"checkbox"}),star:el("input",{type:"checkbox"}),name:el("b",{})};
+    r.name.style.color=col;r.v.value=VID[i];
+    r.box=el("fieldset",{className:"grow"},el("legend",{},r.name),r.week,
+      el("div",{className:"gopts"},r.v,el("label",{},r.star," Focus star"),el("label",{},r.rest," Resting this week")),
+      el("details",{},el("summary",{textContent:"Look further ahead"}),r.month,r.year));
+    r.box.style.borderColor=col;
+    gRows.push(r);$("gRows").append(r.box);
   });
-  function draft(){
-    const open=S.goals[a.p].week.filter(g=>!g.done),goal=open.find(g=>g.v===a.v)||open[0];
-    const text=("This week in "+a.area+", I will be "+a.how+"."+(a.block?" If \u201c"+a.block+"\u201d gets in the way, I will pause, breathe and begin again.":"")).slice(0,200);
-    say("Here is a draft. Change any words so it sounds like you.");
-    if(goal)say("One step from your map: "+goal.text);
-    const box=el("textarea",{rows:3,maxLength:200,value:text,ariaLabel:"Your intention"});
-    const star=el("input",{type:"checkbox",checked:!!goal&&S.focus.length<3&&!S.focus.includes(goal.id)});
-    ask.replaceChildren(box,...(goal&&S.focus.length<3&&!S.focus.includes(goal.id)?[el("label",{className:"row"},star," Add that step to my focus stars")]:[]),
-      el("div",{className:"row"},el("button",{type:"button",className:"primary",textContent:"Save as this week's intention",onclick:()=>{
-        S.intention=box.value.trim();
-        if(goal&&star.checked&&S.focus.length<3&&!S.focus.includes(goal.id))S.focus.push(goal.id);
-        commit();ask.replaceChildren();say("Saved. Next, arrive before you act.");
-        ask.replaceChildren(el("button",{type:"button",textContent:"Go to Action",onclick:()=>{location.hash="focus";show();}}));
-        $("gStart").hidden=false;$("gStart").textContent="Start again";
-      }}),el("button",{type:"button",textContent:"Start again",onclick:intentionGuide})));
-  }
+  $("gForm").oninput=e=>{
+    if(e.target.type==="checkbox"&&gRows.filter(r=>r.star.checked).length>3){e.target.checked=false;$("gMsg").textContent="Three focus stars at most.";}
+    else if(e.target!==$("gDraft"))$("gMsg").textContent="";
+    if(e.target===$("gDraft"))$("gDraft").dataset.mine=e.target.value?"1":"";
+    syncGuide();
+  };
+  $("gForm").onsubmit=e=>{
+    e.preventDefault();
+    const missing=gRows.filter(r=>!r.rest.checked&&!r.week.value.trim());
+    if(missing.length){$("gMsg").textContent="Still to fill in: "+missing.map(r=>S.names[r.id]).join(", ")+".";missing[0].week.focus();return;}
+    const stars=[];let added=0;
+    gRows.forEach(r=>{if(r.rest.checked)return;
+      H.forEach(h=>{const text=r[h].value.trim();if(!text)return;
+        let g=S.goals[r.id][h].find(x=>x.text===text);
+        if(!g){g={id:r.id+":"+h+":n"+(S.nextId++),text,done:false,v:r.v.value};S.goals[r.id][h].push(g);added++;}
+        if(h==="week"&&r.star.checked)stars.push(g.id);});});
+    if(stars.length)S.focus=stars;
+    S.intention=$("gDraft").value.trim();
+    commit();
+    gRows.forEach(r=>{H.forEach(h=>r[h].value="");r.rest.checked=r.star.checked=false;});$("gDraft").dataset.mine="";syncGuide();
+    $("gMsg").replaceChildren("Saved your intention and "+added+" goals to your map. ",el("a",{href:"#focus",textContent:"Arrive before you act"}));
+  };
 }
-$("gStart").onclick=intentionGuide;
+function syncGuide(){
+  let ready=0;const areas=[];
+  gRows.forEach(r=>{r.name.textContent=S.names[r.id];const rest=r.rest.checked;
+    [r.week,r.month,r.year,r.v,r.star].forEach(x=>x.disabled=rest);if(rest)r.star.checked=false;
+    if(rest||r.week.value.trim())ready++;if(!rest&&r.week.value.trim())areas.push(S.names[r.id]);});
+  $("gCount").textContent=ready+" of 5 areas ready";
+  if(!$("gDraft").dataset.mine){const how=Q.find(q=>q[0]===$("gShow").value)[1].toLowerCase();
+    $("gDraft").value=areas.length?("This week I will be "+how+" in "+areas.join(", ").replace(/, ([^,]*)$/," and $1")+".").slice(0,200):"";}
+}
+buildGuide();
 function drawVirtue(){
   const [id,name,col,,,about]=vinfo(vsel),mine=allGoals().filter(x=>x.g.v===id);
   const title=el("h2",{textContent:name});title.style.color=col;
@@ -935,7 +957,7 @@ function buildNames(){
 }
 
 function render(){
-  drawMap();drawDetail();drawCompass();drawVirtue();drawFocus();drawReflect();drawInsights();drawSummary();drawTable();drawFiles();
+  drawMap();drawDetail();drawCompass();drawVirtue();syncGuide();drawFocus();drawReflect();drawInsights();drawSummary();drawTable();drawFiles();
   const [d,t]=count(P.flatMap(([id])=>H.flatMap(h=>S.goals[id][h])));
   $("xpFill").style.width=pct([d,t])+"%";$("xpText").textContent=d+" / "+t+" goals";
   drawYou();
