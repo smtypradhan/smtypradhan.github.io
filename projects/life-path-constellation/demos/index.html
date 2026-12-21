@@ -228,6 +228,9 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
 @media(max-width:820px){.vhome{grid-template-columns:1fr}}
 @media(max-width:820px){.hero,.three{grid-template-columns:1fr}.hero{min-height:0;padding-bottom:40px}}
 #loopband{padding:24px 0 56px;border-top:0}#loopband h1{font-size:clamp(28px,6vw,46px);margin:0 0 8px}
+.stack{max-width:640px;margin:0 auto;display:grid;gap:16px}.stack[hidden]{display:none}
+.under{grid-column:1/-1}
+.weekly summary{cursor:pointer;font-weight:700;margin-bottom:12px}.weekly .card{margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -239,9 +242,9 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
     <div class="iar">
       <svg id="cycle" viewBox="0 0 320 320" role="img" aria-label="A loop from Intention to Action to Reflection and back to Intention"></svg>
       <div class="iarsteps">
-        <div class="card rv" style="border-color:#f0c454"><b>Set an intention</b><span>Decide how you want to show up this week, guided by the virtue of the week.</span><button data-go="focus">Set it</button></div>
-        <div class="card rv" style="border-color:#3987e5"><b>Take action</b><span>Focus on up to three goals, not thirty. Breathe for a minute, then choose the next step.</span><button data-go="map">Pick goals</button></div>
-        <div class="card rv" style="border-color:#199e70"><b>Reflect</b><span>Write freely for five minutes, rate how aligned each pillar felt, and carry what you learn into next week.</span><button data-go="reflect">Check in</button></div>
+        <div class="card rv" style="border-color:#f0c454"><b>Set an intention</b><span>Open your constellation map and set how you want to show up.</span><button data-go="map">Open the map</button></div>
+        <div class="card rv" style="border-color:#3987e5"><b>Take action</b><span>Arrive before you act with a one-minute breathing exercise.</span><button data-go="focus">Breathe</button></div>
+        <div class="card rv" style="border-color:#199e70"><b>Reflect</b><span>Write freely for five minutes and carry what you learn into next week.</span><button data-go="reflect">Start writing</button></div>
       </div>
     </div>
   </section>
@@ -339,8 +342,8 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 <header>
   <div><h1><a href="#home" style="color:inherit;text-decoration:none">Anchor</a></h1><div class="muted">Intention, then action, then reflection</div></div>
   <nav aria-label="Views">
-    <button data-view="focus">Set Intention</button>
-    <button data-view="map">Action</button>
+    <button data-view="map">Set Intention</button>
+    <button data-view="focus">Action</button>
     <button data-view="reflect">Reflection</button>
     <button data-view="virtues">Virtues</button>
     <button data-view="insights">Insights</button>
@@ -369,6 +372,21 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 <section data-panel="map" class="grid2">
   <div class="card" style="padding:6px"><svg id="map" viewBox="-60 0 1120 960" aria-label="Star map of five pillars, each with 1-week, 1-month and 1-year stars"></svg><div class="row" style="justify-content:flex-end;padding:0 8px 8px"><button id="shareBtn" type="button">Share map card</button></div></div>
   <div class="card" id="detail"></div>
+  <div class="halves under">
+  <div class="card">
+    <h2>This week's intention</h2>
+    <textarea id="intention" rows="2" maxlength="200" placeholder="How do I want to show up this week?"></textarea>
+    <div id="weekVirtue"></div>
+    <h2 style="margin-top:18px">Focus stars <span class="muted">(up to 3)</span></h2>
+    <ul class="goals" id="focusList"></ul>
+  </div>
+  <div class="card ritualcard">
+    <h2>Weekly ritual</h2>
+    <p class="muted">Ten minutes, once a week: look back, rate how each pillar felt, set an intention and choose three focus stars.</p>
+    <p class="muted" id="ritualLast"></p>
+    <div class="row"><button class="primary" id="ritualBtn" type="button">Start the weekly ritual</button><button id="remBtn" type="button">Add a calendar reminder</button></div>
+  </div>
+  </div>
 </section>
 
 <style>
@@ -391,25 +409,10 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 .orb.on{animation:br 10s ease-in-out 6}
 @keyframes br{0%,100%{transform:scale(.6)}40%{transform:scale(1)}}
 </style>
-<section data-panel="focus" class="halves" hidden>
-  <div class="card">
-    <h2>This week's intention</h2>
-    <textarea id="intention" rows="2" maxlength="200" placeholder="How do I want to show up this week?"></textarea>
-    <div id="weekVirtue"></div>
-    <h2 style="margin-top:18px">Focus stars <span class="muted">(up to 3)</span></h2>
-    <ul class="goals" id="focusList"></ul>
-  </div>
-  <div>
-  <div class="card ritualcard" style="margin-bottom:16px">
-    <h2>Weekly ritual</h2>
-    <p class="muted">Ten minutes, once a week: look back, rate how each pillar felt, set an intention and choose three focus stars.</p>
-    <p class="muted" id="ritualLast"></p>
-    <div class="row"><button class="primary" id="ritualBtn" type="button">Start the weekly ritual</button><button id="remBtn" type="button">Add a calendar reminder</button></div>
-  </div>
+<section data-panel="focus" class="stack" hidden>
   <div class="card">
     <h2>Arrive before you act</h2>
     <div class="breathe"><div class="orb" id="orb"></div><div id="cue" class="muted" aria-live="polite">One minute: in for 4 seconds, out for 6.</div><button id="breathBtn">Start</button></div>
-  </div>
   </div>
 </section>
 
@@ -424,19 +427,7 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 .rate input{accent-color:var(--gold);width:100%}
 .entry{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
 </style>
-<section data-panel="reflect" class="halves" hidden>
-  <form class="card" id="checkin">
-    <h2>Weekly check-in</h2>
-    <div class="muted">How aligned did each pillar feel? 1 = drifting, 5 = fully aligned.</div>
-    <div id="rates"></div>
-    <h2 style="margin-top:18px">Reflect through the five virtues</h2>
-    <div class="muted">Answer any that speak to you this week.</div>
-    <div id="vprompts"></div>
-    <label class="muted" for="note">What gave energy? What will you release?</label>
-    <textarea id="note" rows="4" maxlength="1000"></textarea>
-    <p><button class="primary" type="submit">Save check-in</button> <span class="muted" id="saved" role="status"></span></p>
-  </form>
-  <div>
+<section data-panel="reflect" class="stack" hidden>
     <div class="card" id="journal">
       <h2>Five minutes of free writing</h2>
       <div class="muted" style="margin-bottom:10px">Don't edit. Don't stop. Write whatever comes, and let the clock hold the space. When it ends, save it to your journal and keep one line as this week's intention.</div>
@@ -452,8 +443,21 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
       <div class="muted" style="margin:0 0 4px">Newest first. Saved with your map and in backups.</div>
       <div id="jlist"></div>
     </div>
-    <div class="card" style="margin-top:16px"><h2>Past check-ins</h2><div id="history"></div></div>
-  </div>
+  <details class="weekly">
+    <summary>Weekly check-in</summary>
+  <form class="card" id="checkin">
+    <h2>Weekly check-in</h2>
+    <div class="muted">How aligned did each pillar feel? 1 = drifting, 5 = fully aligned.</div>
+    <div id="rates"></div>
+    <h2 style="margin-top:18px">Reflect through the five virtues</h2>
+    <div class="muted">Answer any that speak to you this week.</div>
+    <div id="vprompts"></div>
+    <label class="muted" for="note">What gave energy? What will you release?</label>
+    <textarea id="note" rows="4" maxlength="1000"></textarea>
+    <p><button class="primary" type="submit">Save check-in</button> <span class="muted" id="saved" role="status"></span></p>
+  </form>
+    <div class="card"><h2>Past check-ins</h2><div id="history"></div></div>
+  </details>
 </section>
 
 <style>
@@ -1006,7 +1010,7 @@ const SRC=(()=>{let v=new URLSearchParams(location.search).get("src")||"";try{v=
 let fieldPrefix="f-";
 function field(label,props){const i=el("input",props);i.id=fieldPrefix+props.name;return [el("label",{htmlFor:i.id,className:"muted",textContent:label}),i];}
 let heroModes={};
-const openMap=()=>{location.hash=pendingView||"focus";pendingView="";$("gateMsg").hidden=true;show();scrollTo(0,0);};
+const openMap=()=>{location.hash=pendingView||"map";pendingView="";$("gateMsg").hidden=true;show();scrollTo(0,0);};
 function openAcct(mode,where){
   const hero=where==="hero"||where==="end",body=hero?$(where+"Auth"):$("acctBody"),msg=el("p",{className:"muted",role:"status"});
   const done=()=>{if(hero)openMap();else $("acct").close();};
@@ -1275,14 +1279,14 @@ const DAYS=[["SU","Sunday"],["MO","Monday"],["TU","Tuesday"],["WE","Wednesday"],
 function nextAt(day,time){const [hh,mm]=time.split(":").map(Number),d=new Date();d.setHours(hh,mm,0,0);let add=(day-d.getDay()+7)%7;if(add===0&&d<new Date())add=7;d.setDate(d.getDate()+add);return d;}
 const icsDate=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
 function reminderParts(){const day=+$("remDay").value,time=$("remTime").value||"18:00",start=nextAt(day,time),end=new Date(start.getTime()+15*60000);return {day,start,end};}
-const REM_TITLE="Anchor: weekly ritual",REM_TEXT="Ten minutes to look back, check how each pillar felt, set an intention and choose three focus stars. Open Anchor: "+APP_URL+"#focus";
+const REM_TITLE="Anchor: weekly ritual",REM_TEXT="Ten minutes to look back, check how each pillar felt, set an intention and choose three focus stars. Open Anchor: "+APP_URL+"#map";
 function openReminder(){$("remMsg").textContent="";$("remDlg").showModal();}
 $("remIcs").onclick=()=>{
   const {day,start,end}=reminderParts(),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
   const esc=t=>t.replace(/[\\;,]/g,m=>"\\"+m);
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Anchor//Weekly ritual//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT",
     "UID:anchor-ritual-"+Date.now()+"@smtypradhan.github.io","DTSTAMP:"+stamp,"DTSTART:"+icsDate(start),"DTEND:"+icsDate(end),
-    "RRULE:FREQ=WEEKLY;BYDAY="+DAYS[day][0],"SUMMARY:"+esc(REM_TITLE),"DESCRIPTION:"+esc(REM_TEXT),"URL:"+APP_URL+"#focus",
+    "RRULE:FREQ=WEEKLY;BYDAY="+DAYS[day][0],"SUMMARY:"+esc(REM_TITLE),"DESCRIPTION:"+esc(REM_TEXT),"URL:"+APP_URL+"#map",
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(REM_TITLE),"TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const u=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));el("a",{href:u,download:"anchor-weekly-ritual.ics"}).click();setTimeout(()=>URL.revokeObjectURL(u),1000);
   $("remMsg").textContent="Downloaded. Open the file to add it to Apple Calendar, Outlook or any calendar app.";
@@ -1429,7 +1433,7 @@ $("replay").onclick=()=>{t=0;paused=false;$("pause").textContent="Pause";};
   };
   $("flowStart").onclick=()=>{if(iv){stop();$("flowMsg").textContent="Paused.";}else{start();ta.focus();}};
   $("flowNew").onclick=()=>{pi++;prompt();};
-  $("flowKeep").onclick=()=>{const line=ta.value.split("\n").map(x=>x.trim()).find(Boolean);if(!line)return;S.intention=line.slice(0,200);commit();$("flowKeep").hidden=true;$("flowMsg").textContent="Saved as this week's intention. You'll find it under This week.";};
+  $("flowKeep").onclick=()=>{const line=ta.value.split("\n").map(x=>x.trim()).find(Boolean);if(!line)return;S.intention=line.slice(0,200);commit();$("flowKeep").hidden=true;$("flowMsg").textContent="Saved as this week's intention. You'll find it under Set Intention.";};
   $("flowClear").onclick=()=>{const go=()=>{ta.value="";try{localStorage.removeItem(FK);}catch(e){}stop();left=T;paint();words();stop();$("flowKeep").hidden=true;canSave();$("flowMsg").textContent="Drafts stay in this browser until you save them to your journal.";};if(ta.value.trim())confirmThen("Clear your writing? It can't be brought back.",go,"Clear");else go();};
 })();
 /* done vs felt, animated */
