@@ -30,13 +30,14 @@
   "name": "Touro GST Recruiting Funnel Analysis",
   "description": "An interactive enrollment pipeline dashboard and bottleneck map for Touro Graduate School of Technology that identified three critical drop-off points for Dean leadership.",
   "url": "https://smtypradhan.github.io/projects/touro-gst-recruiting-funnel/",
-  "dateModified": "2026-11-14",
+  "dateCreated": "2025-11",
+  "dateModified": "2026-12-21",
   "creator": {
     "@type": "Person",
     "name": "Smirti Pradhan",
     "url": "https://smtypradhan.github.io"
   },
-  "keywords": "recruiting funnel, enrollment analytics, higher education dashboard"
+  "keywords": "recruiting funnel, enrollment analytics, higher education dashboard, bottleneck analysis, funnel analysis"
 }
 </script>
 
@@ -50,23 +51,26 @@
     <p class="project-hero__category">Dashboards</p>
     <h1 class="project-hero__title">Touro GST Recruiting Funnel Analysis</h1>
     <p class="project-hero__tagline">Interactive enrollment pipeline dashboard + bottleneck map identifying 3 critical drop-off points for Dean leadership.</p>
-    
+    <div class="project-links"><a class="btn btn--primary" href="/projects/touro-gst-recruiting-funnel/dashboard/">View live demo</a></div>
   </header>
 
   
 
   <main class="project-body">
-    
+    <section><h2>The problem</h2><p>Touro Graduate School of Technology recruits for six master&#39;s programs, and its recruitment team handled more than 100 prospective-student inquiries a day. Leadership could see how many people inquired and how many enrolled, but not where everyone in between was lost. Weekly reports were assembled by hand from the CRM, MS Access and Excel, duplicate records inflated the counts, and many prospects sat in an &quot;Unknown&quot; program bucket. Without a clean, stage-by-stage view, the Dean and program directors could not tell which part of the funnel to fix first.</p></section>
     
     
     <section>
       <h2>Approach</h2>
       <ol class="approach-steps">
-        <li>Built an interactive enrollment pipeline dashboard.</li>
-        <li>Mapped bottlenecks across the recruiting funnel.</li>
+        <li>Mapped the enrollment funnel stage by stage, from first inquiry through started and submitted applications, admission, deposit and enrollment, so every record could be placed at one stage.</li>
+        <li>Cleaned the data with SQL and MS Access: a weekly duplicate-list report to merge repeat records, and matching of records with no program back to their application, so counts reflected real people.</li>
+        <li>Built a weekly reporting pipeline that turned the CRM export into prospect-conversion and status reports for recruiters and program directors, plus Tableau dashboards for academic leadership.</li>
+        <li>Traced lead sources to see which channels produced complete applications, for example identifying the 30 applications that came from Google between Fall 2024 and Fall 2025.</li>
+        <li>Reviewed enrollment numbers with program directors and talked with more than 150 students about program requirements, then compared conversion at each stage by program to build a bottleneck map.</li>
       </ol>
     </section>
-    <section><h2>Solution</h2><p>A dashboard and bottleneck map presented to Dean leadership.</p></section>
+    <section><h2>Solution</h2><p>A weekly enrollment funnel dashboard and bottleneck map that shows, for every program and lead source, how many prospects reach each stage and where conversion falls below the school-wide rate. It pinpointed three drop-off points for Dean leadership: inquiries that never start an application, applications that stall before submission, and admitted students who do not pay a deposit. The interactive version linked on this page recreates the dashboard with illustrative data, because the original uses confidential student records.</p></section>
     
     <section>
       <h2>Impact</h2>
@@ -75,19 +79,35 @@
         <div class="metric">
           <span class="metric__value">3</span>
           <span class="metric__label">Drop-off points identified</span>
-          <span class="metric__desc">critical bottlenecks in the enrollment funnel</span>
+          <span class="metric__desc">critical bottlenecks in the enrollment funnel, presented to Dean leadership</span>
+        </div>
+
+        <div class="metric">
+          <span class="metric__value">40%</span>
+          <span class="metric__label">Faster response time</span>
+          <span class="metric__desc">for 100+ daily inquiries through CRM workflows and segmented follow-up</span>
+        </div>
+
+        <div class="metric">
+          <span class="metric__value">20+ hrs</span>
+          <span class="metric__label">Manual reporting saved</span>
+          <span class="metric__desc">per week after automating the weekly reporting pipeline</span>
         </div>
       </div>
     </section>
     
-    
+    <section>
+      <h2>Business outcome</h2>
+      <p>The bottleneck analysis informed program directors&#39; decision to introduce a new program.</p>
+    </section>
+    <section><h2>What I'd carry forward</h2><p>A funnel is only as honest as its records. Most of the early insight came from cleaning, not charting: merging duplicates and placing every prospect in a program changed which stage looked weakest. I would also put speed to first response on the dashboard from day one, because it was the lever the team could pull fastest.</p></section>
 
     <section class="project-meta">
       <h2>Details</h2>
       <dl>
-        
-        
-        <dt>Built with</dt><dd>Excel, Python, Data Viz</dd>
+        <dt>Role</dt><dd>Data Analyst (Graduate Assistant), Touro Graduate School of Technology</dd>
+        <dt>Timeline</dt><dd>2025-11 – 2026-06</dd>
+        <dt>Built with</dt><dd>SQL, MS Access, Excel, Tableau, Microsoft 365 CRM, Funnel Analysis</dd>
       </dl>
     </section>
   </main>
