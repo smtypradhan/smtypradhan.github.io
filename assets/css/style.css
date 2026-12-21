@@ -697,6 +697,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   /* Six nav links don't fit beside the name on a phone: keep Resume + Contact */
   .nav-links { gap: 1rem; }
   .nav-links li:has(> a[href^="#"]:not(.nav-contact)) { display: none; }
+  .nav-links li:has(> a.nav-blog) { display: none; } /* still in hero, contact band and footer */
   .section-header-row { flex-wrap: wrap; gap: 0.75rem; }
   .hero-sep { display: none; }
 }
