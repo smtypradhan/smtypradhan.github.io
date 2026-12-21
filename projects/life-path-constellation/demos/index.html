@@ -213,7 +213,7 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
 .tabs button[aria-pressed="true"]{background:var(--s1);border-color:var(--line);color:var(--tx)}
 .origins-card{margin-top:24px;max-width:860px}.origins-card h3{margin:0 0 8px;font-size:17px}.origins-card p{font-size:15px}
 .vlist .vnote{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.plans{margin-top:64px}
+.plans{margin:0 0 8px}.hp .plans h2{font-size:24px;margin:0 0 6px}
 .layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:8px}
 .layers h3.sub{margin-top:34px}
 .hz.long .card{border-left-style:dashed;border-left-color:#918f88;background:none}
@@ -227,14 +227,28 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
 .vlist{display:grid;gap:10px}.vlist div{border-left:3px solid;padding:4px 0 4px 12px;color:var(--tx2)}.vlist b{color:var(--tx)}
 @media(max-width:820px){.vhome{grid-template-columns:1fr}}
 @media(max-width:820px){.hero,.three{grid-template-columns:1fr}.hero{min-height:0;padding-bottom:40px}}
+#loopband{padding:24px 0 56px;border-top:0}#loopband h1{font-size:clamp(28px,6vw,46px);margin:0 0 8px}
 </style>
 </head>
 <body>
 <div id="home" class="hp">
-  <div class="top"><strong class="brand"><img src="icons/favicon.svg" alt="" width="22" height="22">Anchor</strong><span class="muted">Free beta</span></div>
+  <div class="top"><strong class="brand"><img src="icons/favicon.svg" alt="" width="22" height="22">Anchor</strong><span class="muted">Free beta <button type="button" class="quiet" id="loginTop">Log in</button></span></div>
+  <section class="band" id="loopband">
+    <h1>Intention. Action. Reflection.</h1>
+    <p>One loop, every week. Each turn brings what you do closer to what you value.</p>
+    <div class="iar">
+      <svg id="cycle" viewBox="0 0 320 320" role="img" aria-label="A loop from Intention to Action to Reflection and back to Intention"></svg>
+      <div class="iarsteps">
+        <div class="card rv" style="border-color:#f0c454"><b>Set an intention</b><span>Decide how you want to show up this week, guided by the virtue of the week.</span><button data-go="focus">Set it</button></div>
+        <div class="card rv" style="border-color:#3987e5"><b>Take action</b><span>Focus on up to three goals, not thirty. Breathe for a minute, then choose the next step.</span><button data-go="map">Pick goals</button></div>
+        <div class="card rv" style="border-color:#199e70"><b>Reflect</b><span>Write freely for five minutes, rate how aligned each pillar felt, and carry what you learn into next week.</span><button data-go="reflect">Check in</button></div>
+      </div>
+    </div>
+  </section>
+
   <header class="hero">
     <div>
-      <h1>Your life has a shape.</h1>
+      <h2 style="font-size:36px">Your life has a shape.</h2>
       <p>Map five pillars across a week, a month and a year. Root every goal in five virtues, set an intention, act on it, then check whether it still feels aligned.</p>
       <p class="muted" id="gateMsg" role="status" hidden></p>
       <div id="heroAuth"><div class="cta"><button class="primary" data-go="map">Open your map</button></div></div>
@@ -254,9 +268,9 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
     <h2>How the map works</h2>
     <p>You sit at the center. Five pillars reach out from you, and each holds three time horizons: one week, one month and one year.</p>
     <h3 class="sub">Five virtues, one center</h3>
-    <p>Every goal is rooted in a core value. Trust holds the center, with Generosity on the left, Propriety above, Righteousness on the right and Wisdom below.</p>
+    <p>Every goal is rooted in a core value. Trust holds the center, with Generosity on the left, Wisdom above, Righteousness on the right and Propriety below.</p>
     <div class="vhome">
-      <svg id="vsky" viewBox="0 0 360 380" role="img" aria-label="Compass of five virtues: Trust in the center, Generosity left, Propriety top, Righteousness right, Wisdom bottom"></svg>
+      <svg id="vsky" viewBox="0 0 360 380" role="img" aria-label="Compass of five virtues: Trust in the center, Generosity left, Propriety bottom, Righteousness right, Wisdom top"></svg>
       <div class="vlist" id="vlist"></div>
     </div>
     <div class="card origins-card">
@@ -271,24 +285,13 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
     <p>Anchor shows what you completed beside how it felt, so a busy week doesn't pass for a good one.</p>
     <div class="dvakey"><span><i class="multi"></i>1-week goals done</span><span><i style="background:#f0c454;opacity:.6"></i>Felt aligned</span><button class="quiet" id="dvaReplay" type="button">Replay</button></div>
     <div class="dva" id="dva"></div>
-    <div class="callout" id="dvaNote"></div>
-    <p class="muted">An example week</p>
-    <div class="plans">
-      <h2>Plans get written once. Then they sit.</h2>
-      <p>A document holds your goals. A map helps you return.</p>
-    </div>
   </section>
 
   <section class="band" id="iarband">
-    <h2>Intention, Action, Reflect</h2>
-    <p>One loop, every week, with Trust at the center. Each turn brings what you do closer to what you value.</p>
-    <div class="iar">
-      <svg id="cycle" viewBox="0 0 320 320" role="img" aria-label="A loop from Intention to Action to Reflection and back to Intention"></svg>
-      <div class="iarsteps">
-        <div class="card rv" style="border-color:#f0c454"><b>Set an intention</b><span>Decide how you want to show up this week, guided by the virtue of the week.</span><button data-go="focus">Set it</button></div>
-        <div class="card rv" style="border-color:#3987e5"><b>Take action</b><span>Focus on up to three goals, not thirty. Breathe for a minute, then choose the next step.</span><button data-go="map">Pick goals</button></div>
-        <div class="card rv" style="border-color:#199e70"><b>Reflect</b><span>Write freely for five minutes, rate how aligned each pillar felt, and carry what you learn into next week.</span><button data-go="reflect">Check in</button></div>
-      </div>
+    <h2>Your goals over time</h2>
+    <div class="plans">
+      <h2>Plans get written once. Then they sit.</h2>
+      <p>A document holds your goals. A map helps you return.</p>
     </div>
     <div class="layers">
       <div>
@@ -336,10 +339,10 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 <header>
   <div><h1><a href="#home" style="color:inherit;text-decoration:none">Anchor</a></h1><div class="muted">Intention, then action, then reflection</div></div>
   <nav aria-label="Views">
-    <button data-view="map">Constellation</button>
-    <button data-view="virtues">Virtues</button>
     <button data-view="focus">This week</button>
     <button data-view="reflect">Check-in</button>
+    <button data-view="map">Constellation</button>
+    <button data-view="virtues">Virtues</button>
     <button data-view="insights">Insights</button>
     <button data-view="table">Table</button>
     <button data-view="files">Files</button>
@@ -585,13 +588,13 @@ th{color:var(--mut);font-size:12px}
 const KEY="lifepath-constellation-v2", H=["week","month","year"];
 const HL={week:"1 week",month:"1 month",year:"1 year"}, TAG={week:"1 Week",month:"1 Month",year:"1 Year"};
 const P=[["spirituality","Spirituality","#3987e5"],["career","Career","#d95926"],["finance","Finance","#199e70"],["relationships","Relationships","#c98500"],["health","Health","#d55181"]];
-/* Five virtues. Positions follow the compass: Trust center, Generosity left, Propriety top, Righteousness right, Wisdom bottom */
+/* Five virtues. Positions follow the compass: Trust center, Generosity left, Propriety bottom (south), Righteousness right, Wisdom top (north) */
 const V=[
  ["trust","Trust","#f0c454",0,0,"Faith and trust. Keeping your word to others and to yourself. The center that holds the rest."],
  ["generosity","Generosity","#199e70",-1,0,"Care and kindness. Giving time, attention and help without keeping score."],
- ["propriety","Propriety","#d95926",0,-1,"Right conduct and ritual. Acting in a way that fits the moment and honors the people in it."],
+ ["propriety","Propriety","#d95926",0,1,"Right conduct and ritual. Acting in a way that fits the moment and honors the people in it."],
  ["righteousness","Righteousness","#b9b8c4",1,0,"Doing what is right, even when it costs more."],
- ["wisdom","Wisdom","#3987e5",0,1,"Seeing clearly, learning, and applying what you learn."]];
+ ["wisdom","Wisdom","#3987e5",0,-1,"Seeing clearly, learning, and applying what you learn."]];
 const VID=V.map(v=>v[0]),vinfo=id=>V.find(v=>v[0]===id);
 /* Origins: the Five Constants (五常) of Confucian ethics, each paired by Han-dynasty scholars with one of the Five Phases (五行).
    Classical Chinese maps put south at the top, which is why Fire sits above, Water below, Wood to the east (left) and Metal to the west (right). */
@@ -601,7 +604,7 @@ const VO={
  propriety:{ch:"禮",py:"Lǐ",el:"Fire",dir:"South",note:"Ritual and right conduct. Fire is summer and warmth: the forms that make respect visible."},
  righteousness:{ch:"義",py:"Yì",el:"Metal",dir:"West",note:"Rightness and justice. Metal is autumn and the blade: the clean cut of doing what is right."},
  wisdom:{ch:"智",py:"Zhì",el:"Water",dir:"North",note:"Discernment and knowing. Water is winter and depth: still, clear, and able to find its way."}};
-const ORIGINS="These are the Five Constants (五常, wǔ cháng) of Confucian ethics. Han-dynasty scholars paired each with one of the Five Phases (五行, wǔ xíng): Earth, Wood, Fire, Metal and Water. Classical Chinese maps put south at the top, so Fire sits above, Water below, Wood to the east on the left, Metal to the west on the right, and Earth at the center. The colors follow the elements too.";
+const ORIGINS="These are the Five Constants (五常, wǔ cháng) of Confucian ethics. Han-dynasty scholars paired each with one of the Five Phases (五行, wǔ xíng): Earth, Wood, Fire, Metal and Water. On this compass Water (north) sits above and Fire (south) below, with Wood on the left, Metal on the right and Earth at the center. The colors follow the elements too.";
 const VQ={
  trust:["Where did I keep my word this week, to others and to myself?","Where is trust growing, and where does it need repair?","What am I trusting the process with right now?"],
  generosity:["Who did I help this week without expecting anything back?","Where could I give more time, attention or care?","How was I generous with myself?"],
@@ -906,6 +909,7 @@ function sampleWeek(){
 }
 function drawYou(){
   const visitor=configured&&!user,real=S;
+  $("loginTop").hidden=!!user;
   if(visitor)S=sampleWeek();
   try{drawYouMap(visitor);}finally{S=real;}
 }
@@ -948,7 +952,7 @@ let authReady=false,pendingView="";
 const gated=()=>configured&&!user;
 function promptSignup(text){
   if(!authReady)return;
-  $("gateMsg").textContent=text||"Sign up or log in to open your map.";$("gateMsg").hidden=false;
+  $("gateMsg").textContent=text||"Sign up or log in to open Anchor.";$("gateMsg").hidden=false;
   $("heroAuth").scrollIntoView({behavior:"smooth",block:"center"});
   const i=$("heroAuth").querySelector("input[type=email]");if(i)i.focus({preventScroll:true});
 }
@@ -960,6 +964,7 @@ function show(){
   document.querySelectorAll("[data-panel]").forEach(s=>s.hidden=s.dataset.panel!==v);
   document.querySelectorAll("nav button").forEach(b=>b.dataset.view===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
 }
+$("loginTop").onclick=()=>promptSignup("Log in to open your week.");
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.view;show();});
 addEventListener("hashchange",show);
 
@@ -1001,7 +1006,7 @@ const SRC=(()=>{let v=new URLSearchParams(location.search).get("src")||"";try{v=
 let fieldPrefix="f-";
 function field(label,props){const i=el("input",props);i.id=fieldPrefix+props.name;return [el("label",{htmlFor:i.id,className:"muted",textContent:label}),i];}
 let heroModes={};
-const openMap=()=>{location.hash=pendingView||"map";pendingView="";$("gateMsg").hidden=true;show();scrollTo(0,0);};
+const openMap=()=>{location.hash=pendingView||"focus";pendingView="";$("gateMsg").hidden=true;show();scrollTo(0,0);};
 function openAcct(mode,where){
   const hero=where==="hero"||where==="end",body=hero?$(where+"Auth"):$("acctBody"),msg=el("p",{className:"muted",role:"status"});
   const done=()=>{if(hero)openMap();else $("acct").close();};
@@ -1396,7 +1401,6 @@ $("replay").onclick=()=>{t=0;paused=false;$("pause").textContent="Pause";};
   N.forEach(([n,col],i)=>{const mk=svg("marker",{id:"ar"+i,viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"});mk.append(svg("path",{d:"M0,0 L10,5 L0,10 z",fill:col}));defs.append(mk);});
   N.forEach(([n,col,deg],i)=>{const nx=N[(i+1)%3][2],[x1,y1]=pt(deg+24,r),[x2,y2]=pt(nx-24,r);
     m.append(svg("path",{d:`M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}`,fill:"none",stroke:N[(i+1)%3][1],"stroke-width":2.5,class:"flowline","marker-end":`url(#ar${(i+1)%3})`}));});
-  m.append(svg("circle",{cx:c,cy:c,r:40,fill:"#f0c454","fill-opacity":.18,stroke:"#f0c454","stroke-width":1.5}),svg("text",{x:c,y:c-2,fill:"#fff","font-size":14,"font-weight":700,"text-anchor":"middle"},"Trust"),svg("text",{x:c,y:c+15,fill:"#c3c2b7","font-size":11,"text-anchor":"middle"},"at the center"));
   N.forEach(([n,col,deg])=>{const [x,y]=pt(deg,r);m.append(svg("circle",{cx:x,cy:y,r:34,fill:"#0d0d0d"}),svg("circle",{cx:x,cy:y,r:34,fill:col,"fill-opacity":.2,stroke:col,"stroke-width":2}),svg("text",{x,y:y+4,fill:"#fff","font-size":12,"font-weight":700,"text-anchor":"middle"},n));});
 })();
 /* five minutes of free writing */
@@ -1440,7 +1444,6 @@ $("replay").onclick=()=>{t=0;paused=false;$("pause").textContent="Pause";};
     if(i<EX.length-1)box.append(el("span",{className:"gap"}));
     rows.push({d,f,di,fi,dn,fn,delay:i*150});
   });
-  $("dvaNote").textContent="Career: 85% done, but it felt 2 out of 5. Relationships: only 30% done, yet it felt fully aligned. A wide gap is worth a reflection.";
   let raf=null;
   const play=()=>{
     cancelAnimationFrame(raf);$("dvaband").classList.remove("dvaon");
