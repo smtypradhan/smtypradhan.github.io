@@ -393,6 +393,7 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
     <div id="weekVirtue"></div>
     <h2 style="margin-top:18px">Focus stars <span class="muted">(up to 3)</span></h2>
     <ul class="goals" id="focusList"></ul>
+    <p class="muted" id="planHint" hidden>A plan that names the moment, "when X happens, I will Y", makes follow-through more likely.</p>
   </div>
     <div><button id="remBtn" type="button">Add a calendar reminder</button></div>
   </div>
@@ -401,6 +402,12 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 <style>
 #compass{width:100%;height:auto;display:block;max-width:560px;margin:0 auto}
 .vdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:7px 0 0;flex:none}
+.goals li:has(>.why,>.goalnote){flex-wrap:wrap}
+.goals li input.why{flex:1 1 calc(100% - 24px);margin-left:24px;width:auto;font-size:13px;padding:5px 8px}
+.goals li .goalnote{flex:1 1 calc(100% - 24px);margin-left:24px;font-size:12px}
+.feelpick{margin:6px 0 4px}.feelrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+button.feel{font-size:13px;padding:3px 10px;border-radius:20px}
+button.feel[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#262100}
 .vsel{background:var(--s2);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:2px 4px;max-width:118px}
 .prompt{border-left:3px solid;padding:2px 0 2px 10px;margin:8px 0;color:var(--tx2)}
 .vhead{display:flex;gap:14px;align-items:center;margin-bottom:6px}.vhead h2{margin:0}
@@ -458,6 +465,8 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
     <h2>Weekly check-in</h2>
     <div class="muted">How aligned did each pillar feel? 1 = drifting, 5 = fully aligned.</div>
     <div id="rates"></div>
+    <div class="muted" style="margin-top:14px">Name up to three feelings from this week. Putting a feeling into words helps it settle.</div>
+    <div id="feelForm"></div>
     <h2 style="margin-top:18px">Reflect through the five virtues</h2>
     <div class="muted">Answer any that speak to you this week.</div>
     <div id="vprompts"></div>
@@ -655,7 +664,18 @@ function fresh(blank){
 }
 /* Accepts this app's backups. Version 2 used Now / 5-year / 10-year: Now goals become 1-year goals,
    and 5- and 10-year goals become each pillar's long view. */
-const cleanGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.text==="string").map(g=>({id:str(g.id,80),text:str(g.text,140),done:!!g.done,v:VID.includes(g.v)?g.v:""})):[];
+const cleanGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.text==="string").map(g=>({id:str(g.id,80),text:str(g.text,140),done:!!g.done,v:VID.includes(g.v)?g.v:"",...(str(g.plan,160)?{plan:str(g.plan,160)}:{}),...(str(g.why,200)?{why:str(g.why,200)}:{})})):[];
+/* Feeling words for check-ins. Naming a feeling ("affect labeling") is linked to calmer emotional responses (Lieberman et al., 2007). */
+const FEEL=[["calm","grateful","proud","energized","hopeful","content","curious"],["anxious","drained","frustrated","restless","overwhelmed","sad","stuck"]],FEELS=FEEL.flat();
+const cleanFeel=a=>Array.isArray(a)?[...new Set(a.filter(w=>FEELS.includes(w)))].slice(0,3):[];
+function feelPicker(chosen,onchange){
+  const msg=el("span",{className:"muted feelmsg",role:"status"});
+  const mk=w=>{const b=el("button",{type:"button",className:"feel",textContent:w,onclick:()=>{
+      const i=chosen.indexOf(w);if(i>=0)chosen.splice(i,1);else if(chosen.length<3)chosen.push(w);else{msg.textContent="Pick up to three.";return;}
+      msg.textContent="";b.setAttribute("aria-pressed",chosen.includes(w));onchange&&onchange();}});
+    b.setAttribute("aria-pressed",chosen.includes(w));return b;};
+  return el("div",{className:"feelpick",role:"group",ariaLabel:"Feeling words"},...FEEL.map(row=>el("div",{className:"feelrow"},...row.map(mk))),msg);
+}
 function parse(d){
   if(!d||typeof d!=="object"||!d.goals||(d.version!==2&&d.version!==3))return null;
   const s=fresh(true),v2=d.version===2;
@@ -674,7 +694,7 @@ function parse(d){
   const ids=new Set(P.flatMap(([id])=>H.flatMap(h=>s.goals[id][h].map(g=>g.id))));
   s.focus=Array.isArray(d.focus)?d.focus.filter(x=>typeof x==="string"&&ids.has(x)).slice(0,3):[];
   s.intention=str(d.intention,200);
-  s.checkins=(Array.isArray(d.checkins)?d.checkins:[]).filter(c=>c&&c.ratings).map(c=>({date:str(c.date,10),note:str(c.note,1000),answers:Object.fromEntries(VID.filter(v=>c.answers&&typeof c.answers[v]==="string"&&c.answers[v]).map(v=>[v,str(c.answers[v],500)])),ratings:Object.fromEntries(P.map(([id])=>[id,Math.min(5,Math.max(1,Number(c.ratings[id])||3))]))}));
+  s.checkins=(Array.isArray(d.checkins)?d.checkins:[]).filter(c=>c&&c.ratings).map(c=>({date:str(c.date,10),note:str(c.note,1000),answers:Object.fromEntries(VID.filter(v=>c.answers&&typeof c.answers[v]==="string"&&c.answers[v]).map(v=>[v,str(c.answers[v],500)])),ratings:Object.fromEntries(P.map(([id])=>[id,Math.min(5,Math.max(1,Number(c.ratings[id])||3))])),...(cleanFeel(c.feel).length?{feel:cleanFeel(c.feel)}:{})}));
   s.journal=(Array.isArray(d.journal)?d.journal:[]).filter(j=>j&&typeof j.text==="string"&&j.text.trim()).slice(-500).map(j=>({id:str(j.id,40),date:str(j.date,10),prompt:str(j.prompt,300),v:VID.includes(j.v)?j.v:"",text:str(j.text,20000),words:Number(j.words)||0}));
   s.ritual={last:/^\d{4}-\d{2}-\d{2}$/.test(d.ritual&&d.ritual.last)?d.ritual.last:""};
   s.nextId=Number(d.nextId)||1;return s;
@@ -729,6 +749,7 @@ function goalItem(p,h,g,opts){
     s.value=g.v||"";li.append(s);
   }
   if(opts&&opts.del)li.append(el("button",{className:"quiet",textContent:"✕",ariaLabel:"Remove: "+g.text,onclick:()=>{S.goals[p][h]=S.goals[p][h].filter(x=>x!==g);S.focus=S.focus.filter(x=>x!==g.id);commit();}}));
+  if(opts&&opts.del&&g.v){const w=el("input",{type:"text",className:"why",maxLength:200,value:g.why||"",placeholder:"Why it matters: who you're becoming",ariaLabel:"Why it matters: "+g.text,oninput:()=>{g.why=w.value.trim();if(!g.why)delete g.why;save();}});li.append(w);}
   return li;
 }
 
@@ -858,7 +879,7 @@ buildGuide();
 function drawVirtue(){
   const [id,name,col,,,about]=vinfo(vsel),mine=allGoals().filter(x=>x.g.v===id);
   const title=el("h2",{textContent:name});title.style.color=col;
-  const ul=el("ul",{className:"goals"},...(mine.length?mine.map(({p,h,g})=>{const li=goalItem(p,h,g);li.title=S.names[p]+" · "+TAG[h];return li;}):[el("li",{className:"muted",textContent:"No goals here yet. Tie one from the Constellation view using its Virtue menu."})]));
+  const ul=el("ul",{className:"goals"},...(mine.length?mine.map(({p,h,g})=>{const li=goalItem(p,h,g);li.title=S.names[p]+" · "+TAG[h];if(g.why)li.append(el("div",{className:"muted goalnote",textContent:"Why: "+g.why}));return li;}):[el("li",{className:"muted",textContent:"No goals here yet. Tie one from the Constellation view using its Virtue menu."})]));
   const qs=VQ[id].map(q=>{const d=el("div",{className:"prompt",textContent:q});d.style.borderColor=col;return d;});
   const o=VO[id],head=el("div",{className:"vhead"},el("span",{className:"han",lang:"zh-Hant",textContent:o.ch}),el("div",{},title,el("div",{className:"muted",textContent:o.py+" · "+o.el+" · "+o.dir})));
   head.querySelector(".han").style.color=col;
@@ -870,8 +891,11 @@ function drawFocus(){
   if(document.activeElement!==$("intention"))$("intention").value=S.intention;
   const wv=V[week()%V.length],wd=el("div",{className:"prompt"},el("b",{textContent:"Virtue of the week: "+wv[1]+". "}),VQ[wv[0]][week()%3]);
   wd.style.borderColor=wv[2];wd.style.marginTop="12px";$("weekVirtue").replaceChildren(wd);
-  const items=[];P.forEach(([p])=>H.forEach(h=>S.goals[p][h].forEach(g=>{if(S.focus.includes(g.id)){const li=goalItem(p,h,g);li.title=S.names[p];li.style.borderLeft="3px solid "+color(p);li.style.paddingLeft="8px";items.push(li);}})));
+  const items=[];P.forEach(([p])=>H.forEach(h=>S.goals[p][h].forEach(g=>{if(S.focus.includes(g.id)){const li=goalItem(p,h,g);li.title=S.names[p];li.style.borderLeft="3px solid "+color(p);li.style.paddingLeft="8px";
+    const w=el("input",{type:"text",className:"why",maxLength:160,value:g.plan||"",placeholder:"When and where? e.g. Sunday 9 AM at my desk, I will…",ariaLabel:"When and where: "+g.text,oninput:()=>{g.plan=w.value.trim();if(!g.plan)delete g.plan;save();}});
+    li.append(w);items.push(li);}})));
   $("focusList").replaceChildren(...(items.length?items:[el("li",{className:"muted",textContent:"Press ☆ beside any goal to bring it here."})]));
+  $("planHint").hidden=!items.length;
 }
 
 function jItem(j,withDelete){
@@ -891,7 +915,7 @@ function drawReflect(){
   if(J.length>30)$("jlist").append(el("p",{className:"muted",textContent:"Showing the latest 30 of "+J.length+". Every entry is in your backup."}));
   const lastC=S.checkins[S.checkins.length-1];
   P.forEach(([id])=>{const t=$("last-"+id);if(t)t.textContent=lastC?"last "+lastC.ratings[id]:"";});
-  $("history").replaceChildren(...(S.checkins.length?[...S.checkins].reverse().map(c=>el("div",{className:"entry"},el("strong",{textContent:c.date}),el("div",{className:"muted",textContent:P.map(([id])=>S.names[id]+" "+c.ratings[id]).join(" · ")}),...VID.filter(v=>c.answers&&c.answers[v]).map(v=>{const d=el("div",{className:"prompt"},el("b",{textContent:vinfo(v)[1]+": "}),c.answers[v]);d.style.borderColor=vinfo(v)[2];return d;}),el("div",{textContent:c.note}),...(()=>{const n=S.journal.filter(j=>weekOf(j.date)===weekOf(c.date)).length;return n?[el("div",{className:"jtag",textContent:n+" journal entr"+(n>1?"ies":"y")+" that week"})]:[];})())):[el("p",{className:"muted",textContent:"No check-ins yet."})]));
+  $("history").replaceChildren(...(S.checkins.length?[...S.checkins].reverse().map(c=>el("div",{className:"entry"},el("strong",{textContent:c.date}),el("div",{className:"muted",textContent:P.map(([id])=>S.names[id]+" "+c.ratings[id]).join(" · ")}),...(c.feel&&c.feel.length?[el("div",{className:"jtag",textContent:"Felt: "+c.feel.join(", ")})]:[]),...VID.filter(v=>c.answers&&c.answers[v]).map(v=>{const d=el("div",{className:"prompt"},el("b",{textContent:vinfo(v)[1]+": "}),c.answers[v]);d.style.borderColor=vinfo(v)[2];return d;}),el("div",{textContent:c.note}),...(()=>{const n=S.journal.filter(j=>weekOf(j.date)===weekOf(c.date)).length;return n?[el("div",{className:"jtag",textContent:n+" journal entr"+(n>1?"ies":"y")+" that week"})]:[];})())):[el("p",{className:"muted",textContent:"No check-ins yet."})]));
 }
 function buildPrompts(){
   $("vprompts").replaceChildren(...V.map(([id,name,col])=>{
@@ -1041,13 +1065,15 @@ $("breathBtn").onclick=()=>{
   let s=0;orb.classList.add("on");cue.textContent="Breathe in";btn.textContent="Stop";
   timer=setInterval(()=>{s++;if(s>=60)stop("Now choose your one next action.");else cue.textContent=s%10<4?"Breathe in":"Breathe out";},1000);
 };
+let formFeel=[];
+function buildFeel(){$("feelForm").replaceChildren(feelPicker(formFeel));}
 $("checkin").onsubmit=e=>{
   e.preventDefault();
   const d=new Date(),date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const answers=Object.fromEntries(VID.map(v=>[v,$("q-"+v).value.trim()]).filter(a=>a[1]));
-  const entry={date,note:$("note").value.trim(),answers,ratings:Object.fromEntries(P.map(([id])=>[id,+$("r-"+id).value]))};
+  const entry={date,note:$("note").value.trim(),answers,ratings:Object.fromEntries(P.map(([id])=>[id,+$("r-"+id).value])),...(formFeel.length?{feel:formFeel.slice()}:{})};
   S.checkins=S.checkins.filter(c=>c.date!==date).concat(entry);$("saved").textContent="Saved for "+date;
-  VID.forEach(v=>$("q-"+v).value="");$("note").value="";commit();
+  VID.forEach(v=>$("q-"+v).value="");$("note").value="";formFeel=[];buildFeel();commit();
 };
 
 const backup=()=>JSON.stringify(S,null,2);
@@ -1274,7 +1300,7 @@ let rit=null;
 const RSTEPS=["Look back","How did it feel?","Set your intention","Choose your focus","Anchored"];
 function startRitual(){
   const last=S.checkins[S.checkins.length-1];
-  rit={step:0,reset:"clear",ratings:Object.fromEntries(P.map(([id])=>[id,last?last.ratings[id]:3])),note:"",intention:S.intention,focus:S.focus.slice()};
+  rit={step:0,reset:"clear",ratings:Object.fromEntries(P.map(([id])=>[id,last?last.ratings[id]:3])),note:"",feel:[],intention:S.intention,focus:S.focus.slice()};
   drawRitual();$("ritualDlg").showModal();
 }
 function ritualCandidates(){
@@ -1296,6 +1322,7 @@ function drawRitual(){
     kids.push(el("p",{className:"muted",textContent:"1 = drifting, 5 = fully aligned."}));
     P.forEach(([id,,c])=>{const out=el("b",{textContent:rit.ratings[id]});const r=el("input",{type:"range",min:1,max:5,step:1,value:rit.ratings[id],ariaLabel:S.names[id]+" alignment",oninput:()=>{rit.ratings[id]=+r.value;out.textContent=r.value;}});
       kids.push(el("div",{className:"rrate"},el("span",{textContent:S.names[id],style:"color:"+c}),r,out));});
+    kids.push(el("p",{className:"muted",textContent:"Name up to three feelings. Putting a feeling into words helps it settle."}),feelPicker(rit.feel));
     const n=el("textarea",{rows:2,maxLength:1000,placeholder:"One line: what gave energy, what will you release?",value:rit.note,oninput:()=>rit.note=n.value});
     kids.push(el("label",{className:"muted",textContent:"A line to remember (optional)"}),n);
   }else if(st===2){
@@ -1311,7 +1338,7 @@ function drawRitual(){
     kids.push(el("p",{className:"muted",textContent:"Pick up to three stars to act on this week."}),cnt,list);
   }else{
     const s=summarize(S);
-    kids.push(el("p",{textContent:"Your week is set. Come back next week to look back, feel and choose again."}),
+    kids.push(el("p",{textContent:"Your week is set. Add a when and where to each focus star under your map: a plan that names the moment makes follow-through more likely."}),
       el("p",{className:"sumhead",textContent:s.headline}),
       el("div",{className:"row"},el("button",{type:"button",textContent:"Add a weekly reminder",onclick:()=>{$("ritualDlg").close();openReminder();}}),el("button",{type:"button",textContent:"Share my map card",onclick:()=>{$("ritualDlg").close();openShare();}})));
   }
@@ -1329,7 +1356,7 @@ function finishRitual(){
   S.focus=rit.focus.filter(x=>ids.has(x)).slice(0,3);
   S.intention=rit.intention.trim().slice(0,200);
   const date=today();
-  S.checkins=S.checkins.filter(c=>c.date!==date).concat({date,note:rit.note.trim().slice(0,1000),answers:{},ratings:{...rit.ratings}});
+  S.checkins=S.checkins.filter(c=>c.date!==date).concat({date,note:rit.note.trim().slice(0,1000),answers:{},ratings:{...rit.ratings},...(rit.feel.length?{feel:rit.feel.slice()}:{})});
   S.ritual={last:date};commit();
 }
 $("ritualBtn2").onclick=startRitual;
@@ -1410,7 +1437,7 @@ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)$("ins
 else if(/iphone|ipad|ipod/i.test(navigator.userAgent))$("installHint").textContent="On iPhone or iPad: tap Share, then Add to Home Screen.";
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
-buildRates();buildPrompts();buildNames();render();show();initCloud();
+buildRates();buildPrompts();buildFeel();buildNames();render();show();initCloud();
 if(location.hash==="#signup")setTimeout(()=>{$("heroAuth").scrollIntoView({block:"center"});const i=$("heroAuth").querySelector("input[type=email]");if(i)i.focus({preventScroll:true});},50);
 /* homepage */
 (function(){
