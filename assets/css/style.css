@@ -844,3 +844,17 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 @media (max-width: 760px) {
   .listen-grid { grid-template-columns: 1fr; gap: 1.25rem; }
 }
+
+/* HERO: tighter, less empty space */
+.hero-section { padding: 2.5rem 0 3rem; }
+.hero-grid { gap: 3rem; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); }
+.hero-desc { max-width: none; margin-bottom: 1.5rem; }
+.hero-eyebrow { margin-bottom: 0.9rem; }
+.hero h1 { margin-bottom: 1rem; }
+.hero-grid > .hero-side { margin-top: 2.4rem; }
+@media (max-width: 560px) {
+  .hero-section { padding: 1.5rem 0 2rem; }
+  .hero-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .hero-grid > .hero-side { margin-top: 0; }
+  .hero-desc { margin-bottom: 1.25rem; }
+}
