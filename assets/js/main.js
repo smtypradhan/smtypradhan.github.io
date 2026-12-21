@@ -123,3 +123,21 @@ function highlightRec(n) {
 }
 // Highlight first on load
 document.addEventListener('DOMContentLoaded', () => { highlightRec(0); });
+/* CERTIFICATE CAROUSEL: arrow buttons scroll the track by about one view */
+(function () {
+  const track = document.getElementById('cert-track');
+  if (!track) return;
+  const arrows = document.querySelectorAll('.cert-arrow');
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth - 2;
+    arrows.forEach((b) => {
+      b.disabled = (+b.dataset.dir < 0) ? track.scrollLeft <= 2 : track.scrollLeft >= max;
+    });
+  };
+  arrows.forEach((b) => b.addEventListener('click', () => {
+    track.scrollBy({ left: +b.dataset.dir * track.clientWidth * 0.85, behavior: 'smooth' });
+  }));
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
