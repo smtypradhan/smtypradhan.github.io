@@ -227,7 +227,7 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
 .vlist{display:grid;gap:10px}.vlist div{border-left:3px solid;padding:4px 0 4px 12px;color:var(--tx2)}.vlist b{color:var(--tx)}
 @media(max-width:820px){.vhome{grid-template-columns:1fr}}
 @media(max-width:820px){.hero,.three{grid-template-columns:1fr}.hero{min-height:0;padding-bottom:40px}}
-#loopband{padding:24px 0 56px;border-top:0}#loopband h1{font-size:clamp(28px,6vw,46px);margin:0 0 8px}
+#loopband h1{font-size:clamp(28px,6vw,46px);margin:0 0 8px}
 .stack{max-width:640px;margin:0 auto;display:grid;gap:16px}.stack[hidden]{display:none}
 .under{grid-column:1/-1}
 .weekly summary{cursor:pointer;font-weight:700;margin-bottom:12px}.weekly .card{margin-bottom:16px}
@@ -241,19 +241,6 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
 <body>
 <div id="home" class="hp">
   <div class="top"><strong class="brand"><img src="icons/favicon.svg" alt="" width="22" height="22">Anchor</strong><span class="muted">Free beta <button type="button" class="quiet" id="loginTop">Log in</button></span></div>
-  <section class="band" id="loopband">
-    <h1>Intention. Action. Reflection.</h1>
-    <p>One loop, every week. Each turn brings what you do closer to what you value.</p>
-    <div class="iar">
-      <svg id="cycle" viewBox="0 0 320 320" role="img" aria-label="A loop from Intention to Action to Reflection and back to Intention"></svg>
-      <div class="iarsteps">
-        <div class="card rv" style="border-color:#f0c454"><b>Set an intention</b><span>Open your constellation map and set how you want to show up.</span><button data-go="map">Open the map</button></div>
-        <div class="card rv" style="border-color:#3987e5"><b>Take action</b><span>Arrive before you act with a one-minute breathing exercise.</span><button data-go="focus">Breathe</button></div>
-        <div class="card rv" style="border-color:#199e70"><b>Reflect</b><span>Write freely for five minutes and carry what you learn into next week.</span><button data-go="reflect">Start writing</button></div>
-      </div>
-    </div>
-  </section>
-
   <header class="hero">
     <div>
       <h2 style="font-size:36px">Your life has a shape.</h2>
@@ -271,6 +258,19 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
       <button class="quiet" id="pause">Pause</button><button class="quiet" id="replay">Replay</button>
     </div>
   </header>
+
+  <section class="band" id="loopband">
+    <h1>Intention. Action. Reflection.</h1>
+    <p>One loop, every week. Each turn brings what you do closer to what you value.</p>
+    <div class="iar">
+      <svg id="cycle" viewBox="0 0 320 320" role="img" aria-label="A loop from Intention to Action to Reflection and back to Intention"></svg>
+      <div class="iarsteps">
+        <div class="card rv" style="border-color:#f0c454"><b>Set an intention</b><span>Open your constellation map and set how you want to show up.</span><button data-go="map">Open the map</button></div>
+        <div class="card rv" style="border-color:#3987e5"><b>Take action</b><span>Arrive before you act with a one-minute breathing exercise.</span><button data-go="focus">Breathe</button></div>
+        <div class="card rv" style="border-color:#199e70"><b>Reflect</b><span>Write freely for five minutes and carry what you learn into next week.</span><button data-go="reflect">Start writing</button></div>
+      </div>
+    </div>
+  </section>
 
   <section class="band" id="howband">
     <h2>How the map works</h2>
