@@ -339,9 +339,9 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 <header>
   <div><h1><a href="#home" style="color:inherit;text-decoration:none">Anchor</a></h1><div class="muted">Intention, then action, then reflection</div></div>
   <nav aria-label="Views">
-    <button data-view="focus">This week</button>
-    <button data-view="reflect">Check-in</button>
-    <button data-view="map">Constellation</button>
+    <button data-view="focus">Set Intention</button>
+    <button data-view="map">Action</button>
+    <button data-view="reflect">Reflection</button>
     <button data-view="virtues">Virtues</button>
     <button data-view="insights">Insights</button>
     <button data-view="table">Table</button>
@@ -867,7 +867,7 @@ function drawInsights(){
     kpi("Alignment score",last?avgOf(last).toFixed(1)+" / 5":"—",delta),
     kpi("Focus stars done",fg.length?fd+" of "+fg.length:"None chosen",fg.length?"":"Press ☆ beside a goal"),
     kpi("Journal entries",String(jw),"this week"),
-    kpi("Intention",S.intention?"Set":"Not yet",S.intention?(S.intention.length>60?S.intention.slice(0,58)+"…":S.intention):"Set it under This week"));
+    kpi("Intention",S.intention?"Set":"Not yet",S.intention?(S.intention.length>60?S.intention.slice(0,58)+"…":S.intention):"Set it under Set Intention"));
   $("trendKey").replaceChildren(...P.map(([id,,c])=>el("span",{},(()=>{const i=el("i");i.style.background=c;return i;})(),S.names[id])));
   if(S.checkins.length<2){$("trend").replaceChildren(el("p",{className:"muted",textContent:"Save two check-ins to see a trend."}));return;}
   const data=S.checkins.slice(-12),x=i=>40+i*(720/(data.length-1)),y=v=>180-(v-1)*40;
