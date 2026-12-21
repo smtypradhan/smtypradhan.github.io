@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recruiting Funnel Dashboard (illustrative data) — Touro GST case study</title>
+<meta name="description" content="Interactive recreation of the enrollment funnel dashboard and bottleneck map built for Touro Graduate School of Technology. Runs on illustrative sample data.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://smtypradhan.github.io/projects/touro-gst-recruiting-funnel/dashboard/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #191919; --ink-2: #555; --ink-3: #767676;
+    --line: rgba(0,0,0,0.09); --grid: #e7e7e7; --axis: #c2c2c2;
+    --page: #f6f7f9; --card: #ffffff;
+    --accent: #003a70; --accent-bright: #0057a5; --accent-light: #e3edf8; --touro-blue: #0057a5; --touro-navy: #003a70; --touro-gold: #ffc72c; --gold-ink: #5c4300;
+    --s250: #84b9f3; --s350: #519ced; --s450: #257de0; --s550: #1b64be; --s650: #0f4a96;
+    --seq100: #cce3fd; --seq700: #0e3d7e;
+    --warn: #fbb315; --critical: #dc3c3d; --good-text: #006c10;
+    --r: 4px; --r-lg: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Outfit', system-ui, sans-serif; background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.5; }
+  a { color: var(--accent-bright); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+  .back { font-size: 13px; text-decoration: none; }
+  .brandbar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--touro-blue) 0 78%, var(--touro-gold) 78% 100%); margin-bottom: 18px; }
+  header .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--touro-blue); margin: 16px 0 0; }
+  header h1 { font-size: 26px; font-weight: 500; margin: 14px 0 4px; letter-spacing: -0.01em; }
+  header p.sub { margin: 0; color: var(--ink-2); font-size: 14px; }
+  .notice { margin: 16px 0 18px; padding: 10px 14px; border-radius: var(--r-lg); background: #fff8e6; border: 1px solid #f3dc9c; font-size: 13px; color: #5a4300; display: flex; gap: 10px; align-items: flex-start; }
+  .notice strong { color: #3d2d00; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 16px; }
+  .filters label { display: flex; flex-direction: column; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); gap: 4px; }
+  .filters select { font: inherit; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); padding: 7px 30px 7px 10px; border: 1px solid #cfd5de; border-radius: var(--r); background: #fff; min-width: 170px; }
+  .filters button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: var(--r); border: 1px solid #cfd5de; background: #fff; color: var(--ink); cursor: pointer; }
+  .filters button:hover { border-color: var(--accent-bright); }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--touro-blue); border-radius: var(--r-lg); padding: 14px 16px; }
+  .kpi .label { font-size: 12px; color: var(--ink-3); }
+  .kpi .value { font-size: 26px; font-weight: 500; color: var(--touro-navy); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .note { font-size: 12px; color: var(--ink-2); }
+  .grid2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 18px 16px; min-width: 0; }
+  .card h2 { font-size: 16px; font-weight: 500; margin: 0 0 2px; }
+  .card .desc { font-size: 12.5px; color: var(--ink-2); margin: 0 0 12px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .toggle { font: inherit; font-size: 12px; padding: 4px 9px; border: 1px solid #cfd5de; background: #fff; border-radius: var(--r); cursor: pointer; white-space: nowrap; color: var(--ink-2); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: 'Outfit', system-ui, sans-serif; }
+  .hit { fill: transparent; cursor: default; }
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: #191919; color: #fff; font-size: 12.5px; padding: 8px 10px; border-radius: 6px; line-height: 1.45; max-width: 260px; opacity: 0; transition: opacity .08s; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .tip b { font-weight: 600; }
+  .flag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--touro-gold); color: #1d1600; }
+  .flag svg { width: 12px; height: 12px; display: inline; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.data th, table.data td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+  table.data th { font-weight: 500; color: var(--ink-3); font-size: 12px; }
+  .hidden { display: none !important; }
+  .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); margin-top: 10px; flex-wrap: wrap; }
+  .legend .ramp { width: 120px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #e3edf8, #0057a5, #002a52); }
+  .legend .weak { display: inline-block; width: 14px; height: 10px; border-radius: 2px; border: 2px solid var(--touro-gold); background: #fff; vertical-align: -1px; margin-right: 4px; }
+  .findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .finding { border: 1px solid var(--line); border-left: 4px solid var(--touro-gold); border-radius: var(--r-lg); padding: 14px; background: #fff; }
+  .finding .num { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+  .finding h3 { font-size: 15px; font-weight: 500; margin: 4px 0 6px; }
+  .finding p { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+  .finding .rate { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .finding ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+  .health { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .health div { background: var(--page); border-radius: var(--r); padding: 10px 12px; }
+  .health .v { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .health .l { font-size: 12px; color: var(--ink-2); }
+  footer { margin-top: 26px; font-size: 12.5px; color: var(--ink-3); }
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid2, .findings { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    #funnel, #heat, #sources, #speed { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #funnel svg { min-width: 540px; } #heat svg { min-width: 820px; } #sources svg { min-width: 380px; } #speed svg { min-width: 380px; }
+    .scroll-hint { display: block !important; }
+  }
+  @media (max-width: 520px) {
+    .brandbar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--touro-blue) 0 78%, var(--touro-gold) 78% 100%); margin-bottom: 18px; }
+  header .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--touro-blue); margin: 16px 0 0; }
+  header h1 { font-size: 22px; }
+    .filters select { min-width: 0; width: 100%; }
+    .filters label { flex: 1 1 140px; }
+    .health { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brandbar" aria-hidden="true"></div>
+  <a class="back" href="/projects/touro-gst-recruiting-funnel/">&larr; Back to the case study</a>
+  <header>
+    <p class="eyebrow">Touro Graduate School of Technology</p>
+    <h1>GST Recruiting Funnel Dashboard</h1>
+    <p class="sub">Enrollment pipeline and bottleneck map · Touro Graduate School of Technology · Spring 2025 to Spring 2026</p>
+  </header>
+
+  <div class="notice" role="note">
+    <span aria-hidden="true">ⓘ</span>
+    <span><strong>Illustrative data.</strong> Every number on this page is simulated. The real dashboard used confidential student records, so this recreation keeps the same stages, programs, sources and layout but generates sample counts. The pattern of three drop-off points mirrors what the original analysis found.</span>
+  </div>
+
+  <div class="filters" aria-label="Filters">
+    <label>Term <select id="f-term"></select></label>
+    <label>Program <select id="f-program"></select></label>
+    <label>Lead source <select id="f-source"></select></label>
+    <button type="button" id="f-reset">Reset filters</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Enrollment funnel</h2>
+          <p class="desc">How many prospects reach each stage, and what share move on to the next one.</p>
+        </div>
+        <button class="toggle" data-table="funnel">Show table</button>
+      </div>
+      <div id="funnel"></div>
+      <div id="funnel-table" class="hidden"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Inquiry to submitted application, by source</h2>
+          <p class="desc">Share of inquiries from each channel that become a complete application.</p>
+        </div>
+        <button class="toggle" data-table="sources">Show table</button>
+      </div>
+      <div id="sources"></div>
+      <div id="sources-table" class="hidden"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <div>
+        <h2>Bottleneck map</h2>
+        <p class="desc">Stage-to-stage conversion for each program. Darker means more prospects move on. Cells marked ▼ sit well below the school-wide rate for that step.</p>
+      </div>
+      <button class="toggle" data-table="heat">Show table</button>
+    </div>
+    <p class="desc scroll-hint" style="display:none;margin:0 0 6px">Swipe sideways to see every step.</p>
+    <div id="heat"></div>
+    <div id="heat-table" class="hidden"></div>
+    <div class="legend"><span>Lower conversion</span><span class="ramp" aria-hidden="true"></span><span>Higher conversion</span><span style="margin-left:12px"><span class="weak" aria-hidden="true"></span>▼ more than 15% below the school-wide rate</span></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Speed to first response</h2>
+          <p class="desc">Median hours from a new inquiry to the first reply from the recruitment team, by term.</p>
+        </div>
+        <button class="toggle" data-table="speed">Show table</button>
+      </div>
+      <div id="speed"></div>
+      <div id="speed-table" class="hidden"></div>
+    </section>
+    <section class="card">
+      <h2>Data health</h2>
+      <p class="desc">The weekly clean-up that made the funnel trustworthy. Counts for the current filter, before and after cleaning.</p>
+      <div class="health" id="health"></div>
+      <p class="desc" style="margin:12px 0 0">Duplicates were merged on name, email and phone. Records with no program were matched back from application forms, so they stop hiding in an "Unknown" bucket.</p>
+    </section>
+  </div>
+
+  <section style="margin-top:6px">
+    <h2 style="font-size:18px;font-weight:500;margin:10px 0 10px">The three drop-off points</h2>
+    <div class="findings" id="findings"></div>
+  </section>
+
+  <footer>
+    Recreated for <a href="/projects/touro-gst-recruiting-funnel/">the case study</a> by Smirti Pradhan. Original built with SQL, MS Access, Excel and Tableau. This version is plain HTML, CSS and JavaScript with no tracking.
+  </footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- Illustrative data model ----------
+  var TERMS = ["Spring 2025", "Summer 2025", "Fall 2025", "Spring 2026"];
+  var PROGRAMS = ["Data Analytics", "Cybersecurity & Network Admin", "Web & App Development", "UX/UI & Interaction Design", "Instructional Technology", "Technology Leadership"];
+  var SOURCES = ["Website", "Google Ads", "Email campaign", "Events & fairs", "Referral", "Unknown"];
+  var STAGES = ["Inquiry", "Started application", "Submitted application", "Admitted", "Deposit paid", "Enrolled"];
+  var STEP_NAMES = ["Inquiry → started", "Started → submitted", "Submitted → admitted", "Admitted → deposit", "Deposit → enrolled"];
+
+  var progBase = { "Data Analytics": 420, "Cybersecurity & Network Admin": 300, "Web & App Development": 210, "UX/UI & Interaction Design": 150, "Instructional Technology": 120, "Technology Leadership": 190 };
+  var termFactor = { "Spring 2025": 0.9, "Summer 2025": 0.45, "Fall 2025": 1.15, "Spring 2026": 1.0 };
+  var sourceShare = { "Website": 0.30, "Google Ads": 0.18, "Email campaign": 0.16, "Events & fairs": 0.14, "Referral": 0.10, "Unknown": 0.12 };
+  // base step rates: the 1st, 2nd and 4th steps are the leaks
+  var baseRates = [0.32, 0.55, 0.78, 0.58, 0.90];
+  var sourceStart = { "Website": 1.05, "Google Ads": 0.70, "Email campaign": 0.95, "Events & fairs": 1.2, "Referral": 1.55, "Unknown": 0.8 };
+  var progAdj = {
+    "Data Analytics":           [1.05, 1.00, 1.02, 1.00, 1.00],
+    "Cybersecurity & Network Admin": [1.00, 0.74, 0.96, 1.02, 1.00],
+    "Web & App Development":    [0.92, 1.02, 1.00, 0.72, 0.98],
+    "UX/UI & Interaction Design": [0.90, 1.05, 1.03, 0.98, 1.00],
+    "Instructional Technology": [1.10, 1.08, 1.04, 0.70, 0.97],
+    "Technology Leadership":    [0.98, 0.93, 1.00, 0.95, 1.00]
+  };
+  // faster follow-up in Spring 2026 lifts the first step (illustrative)
+  var termStart = { "Spring 2025": 0.95, "Summer 2025": 0.93, "Fall 2025": 1.0, "Spring 2026": 1.18 };
+  var responseHours = { "Spring 2025": 52, "Summer 2025": 49, "Fall 2025": 41, "Spring 2026": 30 };
+
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+  function jitter(key, amt) { return 1 + (hash(key) - 0.5) * 2 * amt; }
+
+  var ROWS = [];
+  TERMS.forEach(function (t) { PROGRAMS.forEach(function (p) { SOURCES.forEach(function (s) {
+    var key = t + "|" + p + "|" + s;
+    var n = Math.round(progBase[p] * termFactor[t] * sourceShare[s] * jitter(key, 0.12));
+    var counts = [n];
+    for (var i = 0; i < 5; i++) {
+      var r = baseRates[i] * progAdj[p][i] * jitter(key + i, 0.06);
+      if (i === 0) r *= sourceStart[s] * termStart[t];
+      counts.push(counts[i] * Math.min(r, 0.95)); // kept fractional; rounded only for display
+    }
+    var dup = Math.round(n * 0.085 * jitter(key + "d", 0.3));
+    var unknownProg = Math.round(n * (s === "Unknown" ? 0.22 : 0.06) * jitter(key + "u", 0.3));
+    ROWS.push({ term: t, program: p, source: s, counts: counts, dup: dup, unknownProg: unknownProg });
+  }); }); });
+
+  // ---------- State & helpers ----------
+  var state = { term: "All terms", program: "All programs", source: "All sources" };
+  function filtered(ignore) {
+    return ROWS.filter(function (r) {
+      return (ignore === "term" || state.term === "All terms" || r.term === state.term) &&
+             (ignore === "program" || state.program === "All programs" || r.program === state.program) &&
+             (ignore === "source" || state.source === "All sources" || r.source === state.source);
+    });
+  }
+  function sumCounts(rows) { var c = [0,0,0,0,0,0]; rows.forEach(function (r) { r.counts.forEach(function (v, i) { c[i] += v; }); }); return c; }
+  function pct(a, b) { return b ? a / b : 0; }
+  function fmtPct(x, d) { return (x * 100).toFixed(d == null ? 0 : d) + "%"; }
+  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function el(tag, attrs, text) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function mixHex(a, b, t) { var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); var r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t), g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t), bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t); return "#" + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1); }
+  function seq(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? mixHex("#e3edf8", "#0057a5", t / 0.5) : mixHex("#0057a5", "#002a52", (t - 0.5) / 0.5); }
+
+  var tip = document.getElementById("tip");
+  function showTip(evt, html) { tip.innerHTML = html; tip.style.opacity = 1; moveTip(evt); }
+  function moveTip(evt) { var x = evt.clientX + 14, y = evt.clientY + 14; var w = tip.offsetWidth, h = tip.offsetHeight; if (x + w > window.innerWidth - 8) x = evt.clientX - w - 14; if (y + h > window.innerHeight - 8) y = evt.clientY - h - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; }
+  function hideTip() { tip.style.opacity = 0; }
+  function bindTip(node, html) { node.addEventListener("mouseenter", function (e) { showTip(e, html); }); node.addEventListener("mousemove", moveTip); node.addEventListener("mouseleave", hideTip); }
+  var WARN_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11.5 10.5H.5Z" fill="#fff" stroke="#1d1600" stroke-width=".8"/><path d="M6 4.3v3.1M6 8.6v.6" stroke="#3d2d00" stroke-width="1.1" stroke-linecap="round"/></svg>';
+
+  // ---------- Filters ----------
+  function fillSelect(id, all, opts, key) {
+    var s = document.getElementById(id);
+    [all].concat(opts).forEach(function (o) { var op = document.createElement("option"); op.value = o; op.textContent = o; s.appendChild(op); });
+    s.addEventListener("change", function () { state[key] = s.value; render(); });
+  }
+  fillSelect("f-term", "All terms", TERMS, "term");
+  fillSelect("f-program", "All programs", PROGRAMS, "program");
+  fillSelect("f-source", "All sources", SOURCES, "source");
+  document.getElementById("f-reset").addEventListener("click", function () {
+    state = { term: "All terms", program: "All programs", source: "All sources" };
+    ["f-term", "f-program", "f-source"].forEach(function (id) { document.getElementById(id).selectedIndex = 0; });
+    render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".toggle"), function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-table"), chart = document.getElementById(id), table = document.getElementById(id + "-table");
+      var showTable = table.classList.contains("hidden");
+      table.classList.toggle("hidden", !showTable); chart.classList.toggle("hidden", showTable);
+      b.textContent = showTable ? "Show chart" : "Show table";
+    });
+  });
+
+  // ---------- KPIs ----------
+  function renderKpis(c) {
+    var hrs = state.term === "All terms" ? null : responseHours[state.term];
+    var items = [
+      ["Inquiries", fmt(c[0]), "new prospects in the CRM"],
+      ["Submitted applications", fmt(c[2]), fmtPct(pct(c[2], c[0]), 1) + " of inquiries"],
+      ["Enrolled students", fmt(c[5]), fmtPct(pct(c[5], c[2]), 1) + " of applicants"],
+      ["Inquiry to enrolled", fmtPct(pct(c[5], c[0]), 1), "overall conversion"],
+      ["First response", hrs ? hrs + " hrs" : "52 → 30 hrs", hrs ? "median, " + state.term : "median, Spring 2025 to Spring 2026"]
+    ];
+    document.getElementById("kpis").innerHTML = items.map(function (k) {
+      return '<div class="kpi"><div class="label">' + esc(k[0]) + '</div><div class="value">' + esc(k[1]) + '</div><div class="note">' + esc(k[2]) + "</div></div>";
+    }).join("");
+  }
+
+  // ---------- Funnel ----------
+  var LEAK_STEPS = [0, 1, 3];
+  function renderFunnel(c) {
+    var host = document.getElementById("funnel"); host.innerHTML = "";
+    var W = 620, labelW = 150, rowH = 46, barH = 26, H = STAGES.length * rowH + 6, maxW = W - labelW - 70;
+    var ramp = ["#002a52", "#003a70", "#0057a5", "#2a74bd", "#5a95d1", "#86b2e0"];
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Funnel: " + STAGES.map(function (s, i) { return s + " " + c[i]; }).join(", ") });
+    svg.appendChild(el("line", { x1: labelW, x2: labelW, y1: 0, y2: H - 6, stroke: "#c2c2c2", "stroke-width": 1 }));
+    STAGES.forEach(function (s, i) {
+      var y = i * rowH + 4, w = Math.max(3, maxW * pct(c[i], c[0]));
+      svg.appendChild(el("text", { x: labelW - 10, y: y + barH / 2 + 5, "text-anchor": "end", "font-size": 13, fill: "#191919" }, s));
+      svg.appendChild(el("path", { d: "M" + labelW + "," + y + "h" + (w - 4) + "a4,4 0 0 1 4,4v" + (barH - 8) + "a4,4 0 0 1 -4,4h" + (-(w - 4)) + "z", fill: ramp[i] }));
+      svg.appendChild(el("text", { x: labelW + w + 8, y: y + barH / 2 + 5, "font-size": 13, fill: "#191919", "font-weight": 500 }, fmt(c[i])));
+      if (i > 0) {
+        var leak = LEAK_STEPS.indexOf(i - 1) !== -1;
+        var t = el("text", { x: labelW + 6, y: y - 4, "font-size": 11.5, fill: leak ? "#191919" : "#666666" }, (leak ? "▼ drop-off · " : "") + fmtPct(pct(c[i], c[i - 1])) + " move on from " + STAGES[i - 1].toLowerCase());
+        if (leak) t.setAttribute("font-weight", 500);
+        svg.appendChild(t);
+      }
+      var hit = el("rect", { x: 0, y: y - 2, width: W, height: barH + 4, class: "hit" });
+      bindTip(hit, "<b>" + esc(s) + "</b><br>" + fmt(c[i]) + " prospects<br>" + fmtPct(pct(c[i], c[0]), 1) + " of all inquiries" + (i > 0 ? "<br>" + fmtPct(pct(c[i], c[i - 1]), 1) + " of the previous stage" : ""));
+      svg.appendChild(hit);
+    });
+    host.appendChild(svg);
+    document.getElementById("funnel-table").innerHTML = '<table class="data"><thead><tr><th>Stage</th><th>Prospects</th><th>% of inquiries</th><th>% of previous stage</th></tr></thead><tbody>' +
+      STAGES.map(function (s, i) { return "<tr><td>" + esc(s) + "</td><td>" + fmt(c[i]) + "</td><td>" + fmtPct(pct(c[i], c[0]), 1) + "</td><td>" + (i ? fmtPct(pct(c[i], c[i - 1]), 1) : "—") + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  // ---------- Sources ----------
+  function renderSources() {
+    var rows = filtered("source");
+    var data = SOURCES.map(function (s) { var c = sumCounts(rows.filter(function (r) { return r.source === s; })); return { s: s, inq: c[0], sub: c[2], rate: pct(c[2], c[0]) }; });
+    data.sort(function (a, b) { return b.rate - a.rate; });
+    var host = document.getElementById("sources"); host.innerHTML = "";
+    var W = 440, labelW = 112, rowH = 38, barH = 20, H = data.length * rowH + 22, maxRate = 0.4, plotW = W - labelW - 46;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Inquiry to submitted rate by source" });
+    [0, 0.1, 0.2, 0.3, 0.4].forEach(function (g) {
+      var x = labelW + plotW * g / maxRate;
+      svg.appendChild(el("line", { x1: x, x2: x, y1: 0, y2: H - 20, stroke: g ? "#e7e7e7" : "#c2c2c2", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: x, y: H - 4, "font-size": 11, fill: "#666666", "text-anchor": "middle" }, fmtPct(g)));
+    });
+    data.forEach(function (d, i) {
+      var y = i * rowH + 6, w = Math.max(3, plotW * Math.min(d.rate, maxRate) / maxRate);
+      var selected = state.source === "All sources" || state.source === d.s;
+      svg.appendChild(el("text", { x: labelW - 10, y: y + barH / 2 + 4, "text-anchor": "end", "font-size": 12.5, fill: "#191919" }, d.s));
+      svg.appendChild(el("path", { d: "M" + labelW + "," + y + "h" + (w - 4) + "a4,4 0 0 1 4,4v" + (barH - 8) + "a4,4 0 0 1 -4,4h" + (-(w - 4)) + "z", fill: "#0057a5", opacity: selected ? 1 : 0.3 }));
+      svg.appendChild(el("text", { x: labelW + w + 6, y: y + barH / 2 + 4, "font-size": 12, fill: "#191919" }, fmtPct(d.rate, 1)));
+      var hit = el("rect", { x: 0, y: y - 4, width: W, height: barH + 8, class: "hit" });
+      bindTip(hit, "<b>" + esc(d.s) + "</b><br>" + fmt(d.inq) + " inquiries<br>" + fmt(d.sub) + " submitted applications<br>" + fmtPct(d.rate, 1) + " conversion");
+      svg.appendChild(hit);
+    });
+    host.appendChild(svg);
+    document.getElementById("sources-table").innerHTML = '<table class="data"><thead><tr><th>Source</th><th>Inquiries</th><th>Submitted</th><th>Rate</th></tr></thead><tbody>' +
+      data.map(function (d) { return "<tr><td>" + esc(d.s) + "</td><td>" + fmt(d.inq) + "</td><td>" + fmt(d.sub) + "</td><td>" + fmtPct(d.rate, 1) + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  // ---------- Heatmap ----------
+  function renderHeat() {
+    var rows = filtered("program");
+    var overall = sumCounts(rows);
+    var overallRates = STEP_NAMES.map(function (_, i) { return pct(overall[i + 1], overall[i]); });
+    var progs = PROGRAMS.map(function (p) { var c = sumCounts(rows.filter(function (r) { return r.program === p; })); return { p: p, c: c, rates: STEP_NAMES.map(function (_, i) { return pct(c[i + 1], c[i]); }) }; });
+    var host = document.getElementById("heat"); host.innerHTML = "";
+    var W = 1060, labelW = 190, headH = 34, cellH = 40, gap = 2, cols = STEP_NAMES.length, cellW = (W - labelW - gap * (cols - 1)) / cols;
+    var H = headH + (progs.length + 1) * (cellH + gap) + 8;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Conversion by program and funnel step" });
+    STEP_NAMES.forEach(function (s, j) { svg.appendChild(el("text", { x: labelW + j * (cellW + gap) + cellW / 2, y: 20, "text-anchor": "middle", "font-size": 13, fill: "#666666" }, s)); });
+    function rowCells(label, rates, y, isTotal, counts) {
+      svg.appendChild(el("text", { x: labelW - 12, y: y + cellH / 2 + 5, "text-anchor": "end", "font-size": 13.5, fill: "#191919", "font-weight": isTotal ? 600 : 400 }, label));
+      rates.forEach(function (r, j) {
+        // colour each column on its own scale so the weak cells stand out within a step
+        var lo = [0.15, 0.30, 0.60, 0.30, 0.75][j], hi = [0.55, 0.75, 0.95, 0.80, 1.0][j];
+        var t = (r - lo) / (hi - lo);
+        var x = labelW + j * (cellW + gap);
+        var fill = seq(t);
+        var weak = !isTotal && r < overallRates[j] * 0.85;
+        svg.appendChild(el("rect", { x: x, y: y, width: cellW, height: cellH, rx: 4, fill: fill }));
+        var dark = t > 0.3;
+        svg.appendChild(el("text", { x: x + cellW / 2, y: y + cellH / 2 + 5, "text-anchor": "middle", "font-size": 14, "font-weight": isTotal || weak ? 600 : 500, fill: dark ? "#ffffff" : "#191919" }, (weak ? "▼ " : "") + fmtPct(r)));
+        if (weak) svg.appendChild(el("rect", { x: x + 1.5, y: y + 1.5, width: cellW - 3, height: cellH - 3, rx: 3, fill: "none", stroke: "#ffc72c", "stroke-width": 3 }));
+        var hit = el("rect", { x: x, y: y, width: cellW, height: cellH, class: "hit" });
+        bindTip(hit, "<b>" + esc(label) + "</b><br>" + esc(STEP_NAMES[j]) + ": " + fmtPct(r, 1) + "<br>" + fmt(counts[j + 1]) + " of " + fmt(counts[j]) + " moved on<br>School-wide: " + fmtPct(overallRates[j], 1) + (weak ? "<br><b>More than 15% below school-wide</b>" : ""));
+        svg.appendChild(hit);
+      });
+    }
+    progs.forEach(function (d, i) { rowCells(d.p, d.rates, headH + i * (cellH + gap), false, d.c); });
+    rowCells("All programs", overallRates, headH + progs.length * (cellH + gap) + 6, true, overall);
+    host.appendChild(svg);
+    document.getElementById("heat-table").innerHTML = '<table class="data"><thead><tr><th>Program</th>' + STEP_NAMES.map(function (s) { return "<th>" + esc(s) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      progs.concat([{ p: "All programs", rates: overallRates }]).map(function (d) { return "<tr><td>" + esc(d.p) + "</td>" + d.rates.map(function (r) { return "<td>" + fmtPct(r, 1) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+  }
+
+  // ---------- Speed to response ----------
+  function renderSpeed() {
+    var host = document.getElementById("speed"); host.innerHTML = "";
+    var W = 440, H = 170, padL = 34, padB = 26, padT = 14, plotH = H - padB - padT, max = 60, bw = 56;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Median first-response hours by term: " + TERMS.map(function (t) { return t + " " + responseHours[t]; }).join(", ") });
+    [0, 20, 40, 60].forEach(function (g) { var y = padT + plotH - plotH * g / max; svg.appendChild(el("line", { x1: padL, x2: W, y1: y, y2: y, stroke: g ? "#e7e7e7" : "#c2c2c2" })); svg.appendChild(el("text", { x: padL - 6, y: y + 4, "text-anchor": "end", "font-size": 11, fill: "#666666" }, g)); });
+    var step = (W - padL) / TERMS.length;
+    TERMS.forEach(function (t, i) {
+      var v = responseHours[t], h = plotH * v / max, x = padL + i * step + (step - bw) / 2, y = padT + plotH - h;
+      var sel = state.term === "All terms" || state.term === t;
+      svg.appendChild(el("path", { d: "M" + x + "," + (padT + plotH) + "v" + (-(h - 4)) + "a4,4 0 0 1 4,-4h" + (bw - 8) + "a4,4 0 0 1 4,4v" + (h - 4) + "z", fill: "#0057a5", opacity: sel ? 1 : 0.3 }));
+      svg.appendChild(el("text", { x: x + bw / 2, y: y - 6, "text-anchor": "middle", "font-size": 12.5, "font-weight": 500, fill: "#191919" }, v + "h"));
+      svg.appendChild(el("text", { x: x + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 11.5, fill: "#666666" }, t));
+      var hit = el("rect", { x: padL + i * step, y: padT, width: step, height: plotH, class: "hit" });
+      bindTip(hit, "<b>" + esc(t) + "</b><br>Median first response: " + v + " hours" + (i ? "<br>" + Math.round((1 - v / responseHours[TERMS[0]]) * 100) + "% faster than Spring 2025" : ""));
+      svg.appendChild(hit);
+    });
+    host.appendChild(svg);
+    document.getElementById("speed-table").innerHTML = '<table class="data"><thead><tr><th>Term</th><th>Median hours</th></tr></thead><tbody>' + TERMS.map(function (t) { return "<tr><td>" + esc(t) + "</td><td>" + responseHours[t] + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  // ---------- Data health ----------
+  function renderHealth(rows) {
+    var inq = 0, dup = 0, unk = 0; rows.forEach(function (r) { inq += r.counts[0]; dup += r.dup; unk += r.unknownProg; });
+    var raw = inq + dup;
+    document.getElementById("health").innerHTML =
+      '<div><div class="v">' + fmt(raw) + ' → ' + fmt(inq) + '</div><div class="l">CRM records before and after de-duplication</div></div>' +
+      '<div><div class="v">' + fmt(dup) + '</div><div class="l">duplicate records merged (' + fmtPct(pct(dup, raw), 1) + ')</div></div>' +
+      '<div><div class="v">' + fmt(unk) + ' → 0</div><div class="l">records with no program, matched back</div></div>';
+  }
+
+  // ---------- Findings ----------
+  function renderFindings(c) {
+    var f = [
+      { n: "Drop-off 1", t: "Inquiry to started application", r: pct(c[1], c[0]), p: "Most prospects never open an application. Slow first replies and generic messages lose them in the first week.", a: ["Reply to every inquiry within one business day", "Segment follow-up by program interest", "Track median response time weekly"] },
+      { n: "Drop-off 2", t: "Started to submitted application", r: pct(c[2], c[1]), p: "Many applications stall half done, usually waiting on transcripts, test scores or a statement.", a: ["Weekly list of incomplete applications for recruiters", "Checklist email naming the exact missing item", "Close out records that confirm they are no longer interested"] },
+      { n: "Drop-off 3", t: "Admitted to deposit paid", r: pct(c[4], c[3]), p: "Admitted students go quiet before paying a deposit, so seats planned for them stay empty.", a: ["Program director call within a week of admission", "Clear cost and scholarship summary", "Status report per program so directors see their own admits"] }
+    ];
+    document.getElementById("findings").innerHTML = f.map(function (d) {
+      return '<div class="finding"><div class="num">' + d.n + '</div><h3>' + esc(d.t) + '</h3><div class="rate">' + fmtPct(d.r) + ' <span class="flag">' + WARN_ICON + 'drop-off</span></div><div class="l" style="font-size:12px;color:#555">of prospects move on to the next stage</div><p style="margin-top:8px">' + esc(d.p) + '</p><ul>' + d.a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+    }).join("");
+  }
+
+  function render() {
+    var rows = filtered();
+    var c = sumCounts(rows);
+    renderKpis(c); renderFunnel(c); renderSources(); renderHeat(); renderSpeed(); renderHealth(rows); renderFindings(c);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -6,36 +6,89 @@
   "tagline": "Interactive enrollment pipeline dashboard + bottleneck map identifying 3 critical drop-off points for Dean leadership.",
   "summary": "An interactive enrollment pipeline dashboard and bottleneck map for Touro Graduate School of Technology that identified three critical drop-off points for Dean leadership.",
   "category": "Dashboards",
-  "tags": ["higher-education", "funnel-analysis", "enrollment", "dashboard", "data-visualization"],
+  "tags": [
+    "higher-education",
+    "funnel-analysis",
+    "enrollment",
+    "dashboard",
+    "data-visualization"
+  ],
   "status": "shipped",
   "publishReady": true,
   "featured": false,
   "order": 5,
-  "dateStart": null,
-  "dateEnd": null,
-  "dateModified": "2026-11-14",
-  "role": null,
+  "dateStart": "2025-11",
+  "dateEnd": "2026-06",
+  "dateModified": "2026-12-21",
+  "role": "Data Analyst (Graduate Assistant), Touro Graduate School of Technology",
   "technologies": [
-    { "name": "Excel", "category": "tool" },
-    { "name": "Python", "category": "language" },
-    { "name": "Data Viz", "category": "skill" }
+    {
+      "name": "SQL",
+      "category": "language"
+    },
+    {
+      "name": "MS Access",
+      "category": "tool"
+    },
+    {
+      "name": "Excel",
+      "category": "tool"
+    },
+    {
+      "name": "Tableau",
+      "category": "tool"
+    },
+    {
+      "name": "Microsoft 365 CRM",
+      "category": "tool"
+    },
+    {
+      "name": "Funnel Analysis",
+      "category": "skill"
+    }
   ],
   "caseStudy": {
-    "problem": null,
+    "problem": "Touro Graduate School of Technology recruits for six master's programs, and its recruitment team handled more than 100 prospective-student inquiries a day. Leadership could see how many people inquired and how many enrolled, but not where everyone in between was lost. Weekly reports were assembled by hand from the CRM, MS Access and Excel, duplicate records inflated the counts, and many prospects sat in an \"Unknown\" program bucket. Without a clean, stage-by-stage view, the Dean and program directors could not tell which part of the funnel to fix first.",
     "approach": [
-      "Built an interactive enrollment pipeline dashboard.",
-      "Mapped bottlenecks across the recruiting funnel."
+      "Mapped the enrollment funnel stage by stage, from first inquiry through started and submitted applications, admission, deposit and enrollment, so every record could be placed at one stage.",
+      "Cleaned the data with SQL and MS Access: a weekly duplicate-list report to merge repeat records, and matching of records with no program back to their application, so counts reflected real people.",
+      "Built a weekly reporting pipeline that turned the CRM export into prospect-conversion and status reports for recruiters and program directors, plus Tableau dashboards for academic leadership.",
+      "Traced lead sources to see which channels produced complete applications, for example identifying the 30 applications that came from Google between Fall 2024 and Fall 2025.",
+      "Reviewed enrollment numbers with program directors and talked with more than 150 students about program requirements, then compared conversion at each stage by program to build a bottleneck map."
     ],
-    "solution": "A dashboard and bottleneck map presented to Dean leadership.",
+    "solution": "A weekly enrollment funnel dashboard and bottleneck map that shows, for every program and lead source, how many prospects reach each stage and where conversion falls below the school-wide rate. It pinpointed three drop-off points for Dean leadership: inquiries that never start an application, applications that stall before submission, and admitted students who do not pay a deposit. The interactive version linked on this page recreates the dashboard with illustrative data, because the original uses confidential student records.",
     "impactMetrics": [
-      { "label": "Drop-off points identified", "value": "3", "description": "critical bottlenecks in the enrollment funnel" }
+      {
+        "label": "Drop-off points identified",
+        "value": "3",
+        "description": "critical bottlenecks in the enrollment funnel, presented to Dean leadership"
+      },
+      {
+        "label": "Faster response time",
+        "value": "40%",
+        "description": "for 100+ daily inquiries through CRM workflows and segmented follow-up"
+      },
+      {
+        "label": "Manual reporting saved",
+        "value": "20+ hrs",
+        "description": "per week after automating the weekly reporting pipeline"
+      }
     ],
-    "learnings": null
+    "businessOutcome": "The bottleneck analysis informed program directors' decision to introduce a new program.",
+    "learnings": "A funnel is only as honest as its records. Most of the early insight came from cleaning, not charting: merging duplicates and placing every prospect in a program changed which stage looked weakest. I would also put speed to first response on the dashboard from day one, because it was the lever the team could pull fastest."
   },
-  "links": {},
+  "links": {
+    "liveUrl": "/projects/touro-gst-recruiting-funnel/dashboard/"
+  },
   "coverImage": {},
   "seo": {
     "schemaType": "CreativeWork",
-    "keywords": ["recruiting funnel", "enrollment analytics", "higher education dashboard"]
+    "keywords": [
+      "recruiting funnel",
+      "enrollment analytics",
+      "higher education dashboard",
+      "bottleneck analysis",
+      "funnel analysis"
+    ]
   }
 }
