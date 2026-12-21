@@ -54,7 +54,7 @@
     "learnings": "Keeping the model interpretable was the point. A 12-variable logistic regression with readable coefficients gave the sales team rules they could act on, like 'call working professionals who got an SMS', not just a score they had to take on faith."
   },
   "links": {
-    "repoUrl": "https://github.com/smtypradhan/ML_for_eCommerce_Leads_Scoring"
+    "repoUrl": "https://github.com/smtypradhan/Lead-Score-Edtech-Sales-Case-Study"
   },
   "coverImage": {},
   "seo": {

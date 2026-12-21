@@ -2,7 +2,7 @@
   --black: #111111;
   --gray-1: #333333;
   --gray-2: #666666;
-  --gray-3: #999999;
+  --gray-3: #767676;
   --gray-4: #cccccc;
   --gray-5: #e8e8e8;
   --gray-6: #f4f4f4;
@@ -21,8 +21,10 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 
-/* CUSTOM CURSOR */
-* { cursor: none !important; }
+/* CUSTOM CURSOR (only switched on by main.js for mouse users) */
+.has-custom-cursor * { cursor: none !important; }
+#cursor-dot, #cursor-ring { display: none; }
+.has-custom-cursor #cursor-dot, .has-custom-cursor #cursor-ring { display: block; }
 #cursor-dot {
   width: 10px; height: 10px;
   background: var(--black);
@@ -60,6 +62,7 @@ body {
   font-weight: 300;
 }
 a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
 
 /* NAV */
 nav {
@@ -106,7 +109,7 @@ nav {
   color: var(--gray-3);
   border-bottom: 2px solid transparent;
   transition: color 0.15s, border-color 0.15s;
-  cursor: none !important;
+  cursor: pointer;
 }
 .mode-btn.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
 .mode-divider { width: 0.5px; height: 14px; background: var(--gray-4); }
@@ -199,7 +202,7 @@ h2.section-title {
   padding: 5px 14px;
   border: 0.5px solid var(--gray-4);
   border-radius: 20px; background: transparent;
-  color: var(--gray-3); cursor: none !important;
+  color: var(--gray-3); cursor: pointer;
   transition: all 0.15s;
 }
 .ftab.active, .ftab:hover { background: var(--accent); color: var(--white); border-color: var(--accent); }
@@ -327,7 +330,7 @@ h2.section-title {
 .c-dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--gray-4); transition: background 0.2s, transform 0.2s;
-  cursor: none !important;
+  cursor: pointer;
 }
 .c-dot.active { background: var(--accent); transform: scale(1.2); }
 .carousel-arrows { display: flex; gap: 8px; }
@@ -337,7 +340,7 @@ h2.section-title {
   background: transparent;
   display: flex; align-items: center; justify-content: center;
   font-size: 14px; color: var(--gray-2);
-  cursor: none !important; transition: all 0.15s;
+  cursor: pointer; transition: all 0.15s;
 }
 .c-arrow:hover { border-color: var(--accent); color: var(--accent); background: var(--accent); color: var(--white); }
 
@@ -350,7 +353,7 @@ h2.section-title {
   font-family: var(--font-serif); font-weight: 400;
   font-size: 24px; color: var(--white); margin-bottom: 0.75rem;
 }
-.cta-band p { font-size: 12px; color: var(--gray-2); margin-bottom: 2rem; }
+.cta-band p { font-size: 12px; color: rgba(255,255,255,0.78); margin-bottom: 2rem; }
 .cta-links { display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; }
 .cta-a {
   font-size: 13px; font-weight: 400;
@@ -681,4 +684,23 @@ button.c-dot { border: none; padding: 0; }
   /* phones: not enough room beside the text, so the card goes below it */
   .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
   .hero-grid > .stats-col { justify-self: stretch; }
+}
+
+/* ---- Audit fixes ---- */
+/* Visible keyboard focus everywhere */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent-bright); outline-offset: 3px;
+}
+/* Hero links wrap instead of overflowing on narrow screens */
+.hero-links { flex-wrap: wrap; row-gap: 0.75rem; }
+@media (max-width: 760px) {
+  /* Six nav links don't fit beside the name on a phone: keep Resume + Contact */
+  .nav-links { gap: 1rem; }
+  .nav-links li:has(> a[href^="#"]:not(.nav-contact)) { display: none; }
+  .section-header-row { flex-wrap: wrap; gap: 0.75rem; }
+  .hero-sep { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .status-dot { animation: none; }
 }
