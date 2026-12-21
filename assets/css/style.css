@@ -832,3 +832,15 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .cert-grid { grid-template-columns: 1fr; }
   .cert-slide { width: 72vw; max-width: 260px; }
 }
+
+/* LISTENING (Spotify playlist) */
+.listen-grid {
+  display: grid; grid-template-columns: 1fr 2fr; gap: var(--block-gap);
+  align-items: start;
+}
+.listen-note { color: var(--gray-2); line-height: 1.6; }
+.listen-player { border-radius: 12px; overflow: hidden; min-height: 352px; }
+.listen-player iframe { display: block; border: 0; border-radius: 12px; }
+@media (max-width: 760px) {
+  .listen-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+}
