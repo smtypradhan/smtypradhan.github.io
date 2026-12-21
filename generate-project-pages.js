@@ -203,8 +203,6 @@ function main() {
       return;
     }
     const project = readJSON(jsonPath);
-    // Hand-built pages opt out so a regenerate never overwrites them.
-    if (project.customPage === true) return;
     const html = renderPage(project);
     const outDir = path.join(OUT_DIR, slug);
     fs.mkdirSync(outDir, { recursive: true });
