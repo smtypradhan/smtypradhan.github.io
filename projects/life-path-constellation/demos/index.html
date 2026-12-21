@@ -231,6 +231,7 @@ h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}
 .stack{max-width:640px;margin:0 auto;display:grid;gap:16px}.stack[hidden]{display:none}
 .under{grid-column:1/-1}
 .weekly summary{cursor:pointer;font-weight:700;margin-bottom:12px}.weekly .card{margin-bottom:16px}
+#gLog p{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--s2);width:fit-content;max-width:90%}#gLog p.me{margin-left:auto;background:none;border:1px solid var(--gold)}
 </style>
 </head>
 <body>
@@ -366,6 +367,13 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 .lvform{margin-top:12px}.lvform .vsel{max-width:96px;font-size:13px;padding:7px 4px}
 </style>
 <section data-panel="map" class="grid2">
+  <div class="card under" id="guide">
+    <h2>Intention guide</h2>
+    <p class="muted">Three short questions, then a draft you can edit. It uses your own map and runs on your device.</p>
+    <div id="gLog" aria-live="polite"></div>
+    <div id="gAsk"></div>
+    <button type="button" class="primary" id="gStart">Help me set my intention</button>
+  </div>
   <div class="card" style="padding:6px"><svg id="map" viewBox="-60 0 1120 960" aria-label="Star map of five pillars, each with 1-week, 1-month and 1-year stars"></svg><div class="row" style="justify-content:flex-end;padding:0 8px 8px"><button id="shareBtn" type="button">Share map card</button></div></div>
   <div class="card" id="detail"></div>
   <div class="halves under">
@@ -392,7 +400,6 @@ nav button[aria-current="page"]{background:var(--s2);border-color:var(--line);co
 <section data-panel="virtues" class="grid2" hidden>
   <div class="card" style="padding:6px"><svg id="compass" viewBox="0 0 600 640" aria-label="Compass of five virtues with the goals tied to each"></svg></div>
   <div class="card" id="vdetail"></div>
-  <div class="card under" id="tracker"><h2>Your virtue tracker</h2><p class="muted">Counts the goals you finish, the writing you save from a virtue prompt and your check-in answers. It runs on your device.</p><div class="scroll"><table id="vtrack"></table></div><p id="vnudge"></p><button type="button" class="primary" id="vgo">Write about it</button></div>
 </section>
 
 <style>
@@ -638,7 +645,7 @@ function fresh(blank){
 }
 /* Accepts this app's backups. Version 2 used Now / 5-year / 10-year: Now goals become 1-year goals,
    and 5- and 10-year goals become each pillar's long view. */
-const cleanGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.text==="string").map(g=>({id:str(g.id,80),text:str(g.text,140),done:!!g.done,v:VID.includes(g.v)?g.v:"",at:str(g.at,10)})):[];
+const cleanGoals=a=>Array.isArray(a)?a.filter(g=>g&&typeof g.text==="string").map(g=>({id:str(g.id,80),text:str(g.text,140),done:!!g.done,v:VID.includes(g.v)?g.v:""})):[];
 function parse(d){
   if(!d||typeof d!=="object"||!d.goals||(d.version!==2&&d.version!==3))return null;
   const s=fresh(true),v2=d.version===2;
@@ -696,7 +703,7 @@ const pct=([d,t])=>t?Math.round(d/t*100):0;
 const color=id=>P.find(p=>p[0]===id)[2];
 
 function goalItem(p,h,g,opts){
-  const cb=el("input",{type:"checkbox",checked:g.done,ariaLabel:"Done: "+g.text,onchange:()=>{g.done=cb.checked;g.at=g.done?today():"";commit();}});
+  const cb=el("input",{type:"checkbox",checked:g.done,ariaLabel:"Done: "+g.text,onchange:()=>{g.done=cb.checked;commit();}});
   const vi=vinfo(g.v),dot=el("i",{className:"vdot",title:vi?vi[1]:"No virtue yet"});
   dot.style.cssText=vi?`background:${vi[2]}`:"border:1px dashed #55565f";
   const li=el("li",{className:g.done?"done":""},cb,dot,el("span",{textContent:g.text}));
@@ -788,23 +795,44 @@ function drawCompass(){
   const un=goals.filter(x=>!x.g.v).length;
   m.append(svg("text",{x:c,y:625,fill:"#918f88","font-size":13,"text-anchor":"middle"},un?un+" goals not yet tied to a virtue":"Every goal is tied to a virtue"));
 }
-/* Virtue tracker: what you did for each virtue in the last 7 days, and which one needs attention */
-let nudge="trust";
-function drawTracker(){
-  const d=new Date();d.setDate(d.getDate()-6);
-  const from=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  const goals=allGoals().map(x=>x.g);
-  const rows=V.map(([id,name,col])=>{
-    const done=goals.filter(g=>g.v===id&&g.done),g=done.filter(x=>x.at>=from).length,w=S.journal.filter(j=>j.v===id&&j.date>=from).length,a=S.checkins.filter(c=>c.date>=from&&c.answers&&c.answers[id]).length;
-    return {id,name,col,g,w,a,week:g+w+a,all:done.length};});
-  const tr=(tag,cells)=>el("tr",{},...cells.map(x=>el(tag,{textContent:x})));
-  $("vtrack").replaceChildren(tr("th",["Virtue","Goals done, 7 days","Writing, 7 days","Check-ins, 7 days","Goals done, all time"]),...rows.map(r=>{const row=tr("td",[r.name,r.g,r.w,r.a,r.all].map(String));row.firstChild.style.cssText="border-left:3px solid "+r.col;return row;}));
-  const low=rows.slice().sort((a,b)=>a.week-b.week||a.all-b.all)[0],hit=rows.filter(r=>r.week).length;
-  nudge=low.id;
-  $("vnudge").textContent=hit+" of 5 virtues touched in the last 7 days. "+(low.week?"Lightest: ":"Not yet: ")+low.name+". "+VQ[low.id][0];
-  $("vgo").textContent="Write about "+low.name;
+/* Intention guide: a short scripted conversation that drafts an intention from the person's answers and map */
+const Q=[["trust","True to my word"],["generosity","Generous"],["propriety","Respectful"],["righteousness","Courageous"],["wisdom","Clear-headed"]];
+function intentionGuide(){
+  const log=$("gLog"),ask=$("gAsk"),a={};
+  log.replaceChildren();$("gStart").hidden=true;
+  const say=(text,me)=>log.append(el("p",{textContent:text,className:me?"me":""}));
+  const chips=(list,then)=>ask.replaceChildren(el("div",{className:"row"},...list.map(([v,label])=>el("button",{type:"button",textContent:label,onclick:()=>{say(label,true);then(v,label);}}))));
+  say("Take one breath. Which part of your life needs you most this week?");
+  chips(P.map(([id])=>[id,S.names[id]]),(pid,area)=>{
+    a.p=pid;a.area=area;
+    say("How do you want to show up there?");
+    chips(Q,(v,how)=>{
+      a.v=v;a.how=how.toLowerCase();
+      say("What might get in the way? Type it, or skip.");
+      const input=el("input",{type:"text",maxLength:60,placeholder:"For example: long work days",ariaLabel:"What might get in the way"});
+      const next=text=>{say(text||"Skip",true);a.block=text;draft();};
+      ask.replaceChildren(el("form",{onsubmit:e=>{e.preventDefault();next(input.value.trim());}},input,el("div",{className:"row"},el("button",{type:"submit",className:"primary",textContent:"Draft it"}),el("button",{type:"button",textContent:"Skip",onclick:()=>next("")}))));
+      input.focus();
+    });
+  });
+  function draft(){
+    const open=S.goals[a.p].week.filter(g=>!g.done),goal=open.find(g=>g.v===a.v)||open[0];
+    const text=("This week in "+a.area+", I will be "+a.how+"."+(a.block?" If \u201c"+a.block+"\u201d gets in the way, I will pause, breathe and begin again.":"")).slice(0,200);
+    say("Here is a draft. Change any words so it sounds like you.");
+    if(goal)say("One step from your map: "+goal.text);
+    const box=el("textarea",{rows:3,maxLength:200,value:text,ariaLabel:"Your intention"});
+    const star=el("input",{type:"checkbox",checked:!!goal&&S.focus.length<3&&!S.focus.includes(goal.id)});
+    ask.replaceChildren(box,...(goal&&S.focus.length<3&&!S.focus.includes(goal.id)?[el("label",{className:"row"},star," Add that step to my focus stars")]:[]),
+      el("div",{className:"row"},el("button",{type:"button",className:"primary",textContent:"Save as this week's intention",onclick:()=>{
+        S.intention=box.value.trim();
+        if(goal&&star.checked&&S.focus.length<3&&!S.focus.includes(goal.id))S.focus.push(goal.id);
+        commit();ask.replaceChildren();say("Saved. Next, arrive before you act.");
+        ask.replaceChildren(el("button",{type:"button",textContent:"Go to Action",onclick:()=>{location.hash="focus";show();}}));
+        $("gStart").hidden=false;$("gStart").textContent="Start again";
+      }}),el("button",{type:"button",textContent:"Start again",onclick:intentionGuide})));
+  }
 }
-$("vgo").onclick=()=>{location.hash="reflect";show();dispatchEvent(new CustomEvent("virtue-prompt",{detail:nudge}));};
+$("gStart").onclick=intentionGuide;
 function drawVirtue(){
   const [id,name,col,,,about]=vinfo(vsel),mine=allGoals().filter(x=>x.g.v===id);
   const title=el("h2",{textContent:name});title.style.color=col;
@@ -907,7 +935,7 @@ function buildNames(){
 }
 
 function render(){
-  drawMap();drawDetail();drawCompass();drawVirtue();drawTracker();drawFocus();drawReflect();drawInsights();drawSummary();drawTable();drawFiles();
+  drawMap();drawDetail();drawCompass();drawVirtue();drawFocus();drawReflect();drawInsights();drawSummary();drawTable();drawFiles();
   const [d,t]=count(P.flatMap(([id])=>H.flatMap(h=>S.goals[id][h])));
   $("xpFill").style.width=pct([d,t])+"%";$("xpText").textContent=d+" / "+t+" goals";
   drawYou();
@@ -1443,7 +1471,6 @@ $("replay").onclick=()=>{t=0;paused=false;$("pause").textContent="Pause";};
   };
   $("flowStart").onclick=()=>{if(iv){stop();$("flowMsg").textContent="Paused.";}else{start();ta.focus();}};
   $("flowNew").onclick=()=>{pi++;prompt();};
-  addEventListener("virtue-prompt",e=>{const i=all.findIndex(x=>x[0].toLowerCase()===e.detail);if(i>=0){pi=i;prompt();ta.focus();}});
   $("flowKeep").onclick=()=>{const line=ta.value.split("\n").map(x=>x.trim()).find(Boolean);if(!line)return;S.intention=line.slice(0,200);commit();$("flowKeep").hidden=true;$("flowMsg").textContent="Saved as this week's intention. You'll find it under Set Intention.";};
   $("flowClear").onclick=()=>{const go=()=>{ta.value="";try{localStorage.removeItem(FK);}catch(e){}stop();left=T;paint();words();stop();$("flowKeep").hidden=true;canSave();$("flowMsg").textContent="Drafts stay in this browser until you save them to your journal.";};if(ta.value.trim())confirmThen("Clear your writing? It can't be brought back.",go,"Clear");else go();};
 })();
