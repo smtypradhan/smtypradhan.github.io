@@ -780,3 +780,8 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 .ref-quote::before { content: '\201C'; }
 .ref-quote::after { content: '\201D'; }
+/* Odd number of top references: the last card spans the full row */
+@media (min-width: 761px) {
+  .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ref-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
