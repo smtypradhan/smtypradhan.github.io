@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Analytics Dashboard (illustrative data) — Zero Point Meditation Center case study</title>
+<meta name="description" content="Interactive recreation of the four-tab marketing analytics dashboard built for Zero Point Meditation Center: engagement, content, email and conversion. Runs on illustrative sample data.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://smtypradhan.github.io/projects/zero-point-meditation-analytics/dashboard/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Zero Point design system: paper grounds, charcoal inks, one pink accent used sparingly */
+  :root {
+    --paper-100: #F8F7F3; --paper-200: #F3F2ED; --paper-300: #EDECE6;
+    --stone: #444444; --stone-light: #9a9993; --stone-pale: #d9d8d2;
+    --ink-900: #222222; --ink-800: #2A2A2A; --ink-500: #5A5A56; --ink-400: #6A6A65;
+    --pink: #E91E8C; --pink-soft: #fbe3ef; --on-accent: #F7F6F2;
+    --line: rgba(34,34,34,0.10); --grid: #e4e3dd;
+    --good-text: #2f6b2f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif; background: var(--paper-200); color: var(--ink-900); font-size: 14px; line-height: 1.55; }
+  a { color: var(--ink-900); text-decoration-color: var(--pink); text-underline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 26px 20px 64px; }
+  .toprow { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-400); }
+  .toprow a { letter-spacing: 0; text-transform: none; font-size: 13px; color: var(--ink-500); }
+  header { text-align: center; margin: 34px 0 22px; }
+  .mark { width: 44px; height: 44px; border-radius: 50%; background: var(--stone); box-shadow: 0 10px 18px rgba(58,58,54,0.2); margin: 0 auto 18px; position: relative; }
+  .mark::after { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); right: -12px; bottom: 2px; }
+  .wordmark { font-size: 34px; font-weight: 500; letter-spacing: -0.025em; margin: 0; }
+  .descriptor { font-size: 12px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-400); margin: 8px 0 0; }
+  header h1 { font-size: 22px; font-weight: 400; letter-spacing: -0.01em; margin: 22px 0 4px; color: var(--ink-800); }
+  header p.sub { margin: 0; color: var(--ink-500); font-size: 14px; }
+  .notice { margin: 0 auto 22px; max-width: 860px; padding: 10px 14px; border: 1px solid var(--line); background: var(--paper-100); font-size: 13px; color: var(--ink-500); display: flex; gap: 10px; }
+  .notice strong { color: var(--ink-900); }
+  .notice .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); margin-top: 6px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+  .tab { font: inherit; font-size: 14px; font-weight: 500; padding: 10px 16px; border: 0; background: none; color: var(--ink-500); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tab[aria-selected="true"] { color: var(--ink-900); border-bottom-color: var(--pink); }
+  .tab:hover { color: var(--ink-900); }
+  .panel-intro { margin: 0 0 14px; color: var(--ink-500); font-size: 13.5px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--paper-100); border: 1px solid var(--line); padding: 14px 16px; }
+  .kpi .label { font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-400); }
+  .kpi .value { font-size: 28px; font-weight: 500; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .note { font-size: 12.5px; color: var(--ink-500); }
+  .kpi .note .below { color: var(--ink-900); font-weight: 500; }
+  .kpi .note .met { color: var(--good-text); font-weight: 500; }
+  .grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid2.even { grid-template-columns: 1fr 1fr; }
+  .card { background: var(--paper-100); border: 1px solid var(--line); padding: 18px 18px 16px; min-width: 0; }
+  .card h2 { font-size: 15px; font-weight: 500; margin: 0 0 2px; }
+  .card .desc { font-size: 12.5px; color: var(--ink-500); margin: 0 0 12px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .toggle { font: inherit; font-size: 12px; padding: 4px 9px; border: 1px solid var(--stone-pale); background: var(--paper-100); cursor: pointer; white-space: nowrap; color: var(--ink-500); }
+  .toggle:hover { border-color: var(--stone); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif; }
+  .hit { fill: transparent; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-500); margin: 0 0 8px; }
+  .legend i { display: inline-block; width: 12px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.data th, table.data td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--grid); }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+  table.data th { font-weight: 500; color: var(--ink-400); font-size: 11.5px; letter-spacing: .04em; }
+  table.data tr.flag td:first-child::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--pink); margin-right: 7px; vertical-align: 1px; }
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .hidden { display: none !important; }
+  .insight { border-left: 3px solid var(--pink); padding: 2px 0 2px 12px; margin: 12px 0 0; font-size: 13px; color: var(--ink-500); }
+  .insight b { color: var(--ink-900); font-weight: 500; }
+  .tip { position: fixed; pointer-events: none; z-index: 10; background: var(--ink-900); color: var(--on-accent); font-size: 12.5px; padding: 8px 10px; line-height: 1.45; max-width: 260px; opacity: 0; transition: opacity .08s; }
+  .tip b { font-weight: 600; }
+  footer { margin-top: 30px; font-size: 12.5px; color: var(--ink-400); text-align: center; }
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid2, .grid2.even { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .wordmark { font-size: 28px; }
+    header h1 { font-size: 19px; }
+    .kpi .value { font-size: 24px; }
+    .toprow .place { display: none; }
+    table.data { font-size: 12px; }
+    table.data th, table.data td { padding: 6px 5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toprow"><a href="/projects/zero-point-meditation-analytics/">&larr; Back to the case study</a><span class="place">New York</span></div>
+
+  <header>
+    <div class="mark" aria-hidden="true"></div>
+    <p class="wordmark">Zero Point</p>
+    <p class="descriptor">Meditation Center</p>
+    <h1>Marketing Analytics Dashboard</h1>
+    <p class="sub">Four views, one question: are the right people moving from screen to cushion?</p>
+  </header>
+
+  <div class="notice" role="note">
+    <span class="dot" aria-hidden="true"></span>
+    <span><strong>Illustrative data.</strong> Every number here is simulated because the center's audience data is private. The tabs, metrics, targets and layout match the real dashboard, and the patterns follow what the original analysis found.</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Dashboard views">
+    <button class="tab" role="tab" id="tab-engagement" aria-controls="p-engagement" aria-selected="true">Engagement</button>
+    <button class="tab" role="tab" id="tab-content" aria-controls="p-content" aria-selected="false">Content</button>
+    <button class="tab" role="tab" id="tab-email" aria-controls="p-email" aria-selected="false">Email</button>
+    <button class="tab" role="tab" id="tab-conversion" aria-controls="p-conversion" aria-selected="false">Conversion</button>
+  </div>
+
+  <!-- ENGAGEMENT -->
+  <section role="tabpanel" id="p-engagement" aria-labelledby="tab-engagement">
+    <p class="panel-intro">Weekly site health from GA4. Used in the 15-minute weekly check-in.</p>
+    <div class="kpis" id="k-engagement"></div>
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head"><div><h2>Website sessions by week</h2><p class="desc">Sessions on the website over the first ten weeks of tracking.</p></div><button class="toggle" data-table="sessions">Show table</button></div>
+        <div id="c-sessions"></div><div id="t-sessions" class="hidden"></div>
+        <p class="insight"><b>Traffic grew, depth did not.</b> Sessions rose 167% from week 1 to week 10, but pages per session stayed under the 2.0 target, so visitors rarely went past the page they landed on.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Top entry pages</h2><p class="desc">Where visitors first land, last 4 weeks.</p></div></div>
+        <div id="c-entry"></div>
+        <p class="insight"><b>Reflection posts are the front door,</b> not the programs page. Each one now carries a newsletter call to action.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <section role="tabpanel" id="p-content" aria-labelledby="tab-content" class="hidden">
+    <p class="panel-intro">Content and social performance, past vanity metrics. Used for content calendar planning.</p>
+    <div class="kpis" id="k-content"></div>
+    <div class="grid2 even">
+      <section class="card">
+        <div class="card-head"><div><h2>Share of social engagement by platform</h2><p class="desc">Likes, comments and shares, weeks 1 to 10.</p></div><button class="toggle" data-table="platform">Show table</button></div>
+        <div id="c-platform"></div><div id="t-platform" class="hidden"></div>
+        <p class="insight"><b>LinkedIn drives 42% of engagement</b> and has the highest share rate, which fits the center's interfaith and professional audience.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Engagement rate: event posts vs evergreen posts</h2><p class="desc">(Likes + comments + shares) ÷ reach, by platform.</p></div><button class="toggle" data-table="eventposts">Show table</button></div>
+        <div class="legend"><span><i style="background:var(--stone)"></i>Tied to a program</span><span><i style="background:var(--stone-light)"></i>Evergreen wellness</span></div>
+        <div id="c-eventposts"></div><div id="t-eventposts" class="hidden"></div>
+        <p class="insight"><b>Event posts earn two to three times the engagement.</b> The calendar now runs pre-event and post-event arcs around each program.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- EMAIL -->
+  <section role="tabpanel" id="p-email" aria-labelledby="tab-email" class="hidden">
+    <p class="panel-intro">List growth and segment health. Used before and after each newsletter send.</p>
+    <div class="kpis" id="k-email"></div>
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head"><div><h2>Audience segments</h2><p class="desc">Subscribers grouped by how they engage. Dot marks the segment with the biggest click-to-registration gap.</p></div></div>
+        <div id="t-segments"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>From inbox to registration</h2><p class="desc">Average newsletter, per 1,000 delivered.</p></div><button class="toggle" data-table="emailfunnel">Show table</button></div>
+        <div id="c-emailfunnel"></div><div id="t-emailfunnel" class="hidden"></div>
+        <p class="insight"><b>Opens are strong; the leak is after the click.</b> Most readers who click never finish registering, so the fix was a shorter path from email to the registration form.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- CONVERSION -->
+  <section role="tabpanel" id="p-conversion" aria-labelledby="tab-conversion" class="hidden">
+    <p class="panel-intro">Sign-ups, registrations and returning attendees. Used in the monthly performance review.</p>
+    <div class="kpis" id="k-conversion"></div>
+    <div class="grid2 even">
+      <section class="card">
+        <div class="card-head"><div><h2>Audience funnel, last 30 days</h2><p class="desc">The five stages from the playbook, from first visit to a second program.</p></div><button class="toggle" data-table="funnel">Show table</button></div>
+        <div id="c-funnel"></div><div id="t-funnel" class="hidden"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Registration rate by month</h2><p class="desc">Share of people who start a registration and complete it.</p></div><button class="toggle" data-table="regrate">Show table</button></div>
+        <div id="c-regrate"></div><div id="t-regrate" class="hidden"></div>
+        <p class="insight"><b>A/B tests moved registration from 20% to 60%.</b> Testing shorter forms and program-specific pages by interest segment tripled the share who finish.</p>
+      </section>
+    </div>
+  </section>
+
+  <footer>
+    Recreated for <a href="/projects/zero-point-meditation-analytics/">the case study</a> by Smirti Pradhan. The original ran in Looker Studio on GA4, Search Console, email and Eventbrite data. This version is plain HTML, CSS and JavaScript with no tracking.
+  </footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+  var C = { stone: "#444444", stoneLight: "#9a9993", pale: "#d9d8d2", grid: "#e4e3dd", axis: "#bdbcb5", ink: "#222222", ink5: "#5A5A56", ink4: "#6A6A65", pink: "#E91E8C", paper: "#F8F7F3" };
+
+  // ---- Illustrative data -------------------------------------------------
+  var WEEKS = ["Wk 1","Wk 2","Wk 3","Wk 4","Wk 5","Wk 6","Wk 7","Wk 8","Wk 9","Wk 10"];
+  var SESSIONS = [210, 275, 340, 420, 395, 460, 510, 490, 535, 560];
+  var PAGES_PER = [1.38, 1.41, 1.44, 1.40, 1.47, 1.52, 1.49, 1.55, 1.58, 1.61];
+  var ENTRY = [
+    { page: "Blog: What is Zero Point?", share: 0.24 },
+    { page: "Home", share: 0.19 },
+    { page: "Blog: Pausing before you reply", share: 0.14 },
+    { page: "Weekly sit (event page)", share: 0.11 },
+    { page: "Interfaith Dialogue (event page)", share: 0.09 },
+    { page: "About the teacher", share: 0.07 }
+  ];
+  var PLATFORMS = [
+    { p: "LinkedIn", share: 0.42, ev: 0.071, ever: 0.026 },
+    { p: "Facebook", share: 0.28, ev: 0.048, ever: 0.021 },
+    { p: "Instagram", share: 0.22, ev: 0.055, ever: 0.019 },
+    { p: "Other", share: 0.08, ev: 0.031, ever: 0.014 }
+  ];
+  var SEGMENTS = [
+    { s: "Regular practitioners", n: 310, open: 0.62, ctr: 0.11, reg: 0.34 },
+    { s: "New subscribers (under 90 days)", n: 240, open: 0.55, ctr: 0.08, reg: 0.12, flag: true },
+    { s: "Event attendees, not yet regular", n: 180, open: 0.49, ctr: 0.07, reg: 0.21 },
+    { s: "Occasional openers", n: 290, open: 0.28, ctr: 0.03, reg: 0.09 },
+    { s: "Dormant (no open in 90 days)", n: 220, open: 0.06, ctr: 0.005, reg: 0.02 }
+  ];
+  var EMAIL_FUNNEL = [ ["Delivered", 1000], ["Opened", 420], ["Clicked", 58], ["Started registration", 21], ["Registered", 14] ];
+  var FUNNEL = [ ["Awareness: site visits", 2240], ["Interest: 2+ pages or 90s+", 760], ["Intent: newsletter sign-up", 96], ["Action: registered and attended", 41], ["Retention: returned for a 2nd program", 13] ];
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun"];
+  var REG_RATE = [0.20, 0.22, 0.31, 0.44, 0.55, 0.60];
+
+  // ---- Helpers ------------------------------------------------------------
+  function el(tag, attrs, text) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pct(x, d) { return (x * 100).toFixed(d == null ? 0 : d) + "%"; }
+  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+  var tip = document.getElementById("tip");
+  function moveTip(e) { var x = e.clientX + 14, y = e.clientY + 14, w = tip.offsetWidth, h = tip.offsetHeight; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; }
+  function bindTip(node, html, onEnter, onLeave) {
+    node.addEventListener("mouseenter", function (e) { tip.innerHTML = html; tip.style.opacity = 1; moveTip(e); if (onEnter) onEnter(); });
+    node.addEventListener("mousemove", moveTip);
+    node.addEventListener("mouseleave", function () { tip.style.opacity = 0; if (onLeave) onLeave(); });
+  }
+  function table(id, head, rows, flagFn) {
+    document.getElementById(id).innerHTML = '<div class="tablewrap"><table class="data"><thead><tr>' + head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (r, i) { return "<tr" + (flagFn && flagFn(i) ? ' class="flag"' : "") + ">" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+  }
+  function kpis(id, items) {
+    document.getElementById(id).innerHTML = items.map(function (k) {
+      return '<div class="kpi"><div class="label">' + esc(k.label) + '</div><div class="value">' + esc(k.value) + '</div><div class="note">' + k.note + "</div></div>";
+    }).join("");
+  }
+
+  // Line chart with crosshair tooltip
+  function lineChart(id, labels, values, opts) {
+    var W = innerWidth < 600 ? Math.max(300, innerWidth - 76) : 560, H = innerWidth < 600 ? 220 : 250, m = { t: 16, r: 18, b: 30, l: 44 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var max = opts.max, ticks = opts.ticks;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": opts.aria });
+    var x = function (i) { return m.l + (labels.length === 1 ? iw / 2 : i * iw / (labels.length - 1)); };
+    var y = function (v) { return m.t + ih - (v / max) * ih; };
+    ticks.forEach(function (t) {
+      svg.appendChild(el("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t === 0 ? C.axis : C.grid, "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end", "font-size": 11, fill: C.ink4 }, opts.tickFmt(t)));
+    });
+    labels.forEach(function (l, i) { if (labels.length <= 6 || i % 3 === 0 || i === labels.length - 1) svg.appendChild(el("text", { x: x(i), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: C.ink4 }, l)); });
+    if (opts.target != null) {
+      svg.appendChild(el("line", { x1: m.l, x2: W - m.r, y1: y(opts.target), y2: y(opts.target), stroke: C.stoneLight, "stroke-dasharray": "4 4", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: W - m.r, y: y(opts.target) - 6, "text-anchor": "end", "font-size": 11, fill: C.ink5 }, opts.targetLabel));
+    }
+    var d = values.map(function (v, i) { return (i ? "L" : "M") + x(i) + " " + y(v); }).join(" ");
+    svg.appendChild(el("path", { d: d + " L" + x(values.length - 1) + " " + y(0) + " L" + x(0) + " " + y(0) + " Z", fill: C.stone, opacity: 0.06 }));
+    svg.appendChild(el("path", { d: d, fill: "none", stroke: C.stone, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    var last = values.length - 1;
+    svg.appendChild(el("circle", { cx: x(last), cy: y(values[last]), r: 4.5, fill: C.pink, stroke: C.paper, "stroke-width": 2 }));
+    svg.appendChild(el("text", { x: x(last) - 8, y: y(values[last]) - 10, "text-anchor": "end", "font-size": 12, "font-weight": 500, fill: C.ink }, opts.valFmt(values[last])));
+    svg.appendChild(el("text", { x: x(0) + 6, y: y(values[0]) + 18, "font-size": 12, fill: C.ink5 }, opts.valFmt(values[0])));
+    var cross = el("line", { x1: 0, x2: 0, y1: m.t, y2: m.t + ih, stroke: C.axis, "stroke-width": 1, opacity: 0 });
+    var dot = el("circle", { r: 4, fill: C.stone, stroke: C.paper, "stroke-width": 2, opacity: 0 });
+    svg.appendChild(cross); svg.appendChild(dot);
+    var step = iw / Math.max(1, labels.length - 1);
+    labels.forEach(function (l, i) {
+      var r = el("rect", { class: "hit", x: x(i) - step / 2, y: m.t, width: step, height: ih });
+      bindTip(r, "<b>" + esc(l) + "</b><br>" + esc(opts.name) + ": " + esc(opts.valFmt(values[i])) + (opts.extra ? "<br>" + opts.extra(i) : ""),
+        function () { cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1); dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(values[i])); dot.setAttribute("opacity", 1); },
+        function () { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); });
+      svg.appendChild(r);
+    });
+    document.getElementById(id).appendChild(svg);
+  }
+
+  // Horizontal bars (one series); highlight index in pink. On phones the label sits above its bar.
+  function hBars(id, rows, opts) {
+    var narrow = innerWidth < 600, W = narrow ? Math.max(300, innerWidth - 76) : 460;
+    var labelW = narrow ? 0 : (opts.labelW || 150), rowH = narrow ? 42 : 30, H = rows.length * rowH + 6;
+    var iw = W - labelW - 52;
+    var max = opts.max || Math.max.apply(null, rows.map(function (r) { return r.v; }));
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": opts.aria });
+    rows.forEach(function (r, i) {
+      var yy = i * rowH + 4, w = Math.max(2, r.v / max * iw), by = narrow ? yy + 18 : yy + 4;
+      svg.appendChild(narrow ? el("text", { x: 0, y: yy + 12, "font-size": 12.5, fill: C.ink }, r.label) : el("text", { x: labelW - 10, y: yy + 15, "text-anchor": "end", "font-size": 12, fill: C.ink }, r.label));
+      svg.appendChild(el("rect", { x: labelW, y: by, width: w, height: 16, rx: 3, fill: i === opts.highlight ? C.pink : C.stone }));
+      svg.appendChild(el("text", { x: labelW + w + 6, y: by + 12, "font-size": 12, fill: C.ink5 }, opts.fmt(r.v)));
+      var hit = el("rect", { class: "hit", x: 0, y: yy, width: W, height: rowH });
+      bindTip(hit, "<b>" + esc(r.label) + "</b><br>" + esc(opts.fmt(r.v)) + (r.tip ? "<br>" + r.tip : ""));
+      svg.appendChild(hit);
+    });
+    document.getElementById(id).appendChild(svg);
+  }
+
+  // Funnel bars with step conversion; flag the weakest step in pink
+  function funnel(id, stages, opts) {
+    var W = innerWidth < 600 ? Math.max(300, innerWidth - 76) : 520, rowH = 46, H = stages.length * rowH, labelW = 0, iw = W - 70;
+    var max = stages[0][1];
+    var worst = -1, worstRate = 2;
+    for (var i = 1; i < stages.length; i++) { var rr = stages[i][1] / stages[i - 1][1]; if (opts.flagSteps.indexOf(i) >= 0 && rr < worstRate) { worstRate = rr; worst = i; } }
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": opts.aria });
+    stages.forEach(function (s, i) {
+      var yy = i * rowH, w = Math.max(3, Math.sqrt(s[1] / max) * iw);
+      svg.appendChild(el("text", { x: labelW, y: yy + 13, "font-size": 12, fill: C.ink }, s[0]));
+      svg.appendChild(el("rect", { x: labelW, y: yy + 19, width: w, height: 16, rx: 3, fill: i === worst ? C.pink : C.stone }));
+      svg.appendChild(el("text", { x: labelW + w + 6, y: yy + 31, "font-size": 12, "font-weight": 500, fill: C.ink }, fmt(s[1])));
+      if (i) {
+        var rate = s[1] / stages[i - 1][1];
+        svg.appendChild(el("text", { x: W, y: yy + (W < 460 ? 31 : 13), "text-anchor": "end", "font-size": 11.5, fill: i === worst ? C.ink : C.ink4, "font-weight": i === worst ? 600 : 400 }, (i === worst ? "● " : "") + pct(rate) + " of previous"));
+      }
+      var hit = el("rect", { class: "hit", x: 0, y: yy, width: W, height: rowH });
+      bindTip(hit, "<b>" + esc(s[0]) + "</b><br>" + fmt(s[1]) + (i ? "<br>" + pct(s[1] / stages[i - 1][1], 1) + " of the previous stage<br>" + pct(s[1] / max, 1) + " of the first stage" : ""));
+      svg.appendChild(hit);
+    });
+    document.getElementById(id).appendChild(svg);
+    return { worst: worst, rate: worstRate };
+  }
+
+  // Grouped bars (2 series) by category
+  function groupedBars(id, cats, a, b, opts) {
+    var W = innerWidth < 600 ? Math.max(300, innerWidth - 76) : 460, H = 230, m = { t: 14, r: 10, b: 28, l: 40 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var max = opts.max, svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": opts.aria });
+    var y = function (v) { return m.t + ih - v / max * ih; };
+    opts.ticks.forEach(function (t) {
+      svg.appendChild(el("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t === 0 ? C.axis : C.grid }));
+      svg.appendChild(el("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end", "font-size": 11, fill: C.ink4 }, pct(t)));
+    });
+    var band = iw / cats.length, bw = Math.min(26, band / 3.2);
+    cats.forEach(function (c, i) {
+      var cx = m.l + band * i + band / 2;
+      [[a[i], C.stone, opts.aName], [b[i], C.stoneLight, opts.bName]].forEach(function (s, j) {
+        var x0 = cx + (j ? 1 : -bw - 1), h = y(0) - y(s[0]);
+        svg.appendChild(el("path", { d: "M" + x0 + " " + y(0) + " V" + (y(s[0]) + 3) + " q0 -3 3 -3 h" + (bw - 6) + " q3 0 3 3 V" + y(0) + " Z", fill: s[1] }));
+        svg.appendChild(el("text", { x: x0 + bw / 2, y: y(s[0]) - 5, "text-anchor": "middle", "font-size": 10.5, fill: C.ink5 }, pct(s[0], 1)));
+      });
+      svg.appendChild(el("text", { x: cx, y: H - 8, "text-anchor": "middle", "font-size": 11.5, fill: C.ink }, c));
+      var hit = el("rect", { class: "hit", x: cx - band / 2, y: m.t, width: band, height: ih });
+      bindTip(hit, "<b>" + esc(c) + "</b><br>" + esc(opts.aName) + ": " + pct(a[i], 1) + "<br>" + esc(opts.bName) + ": " + pct(b[i], 1) + "<br>" + (a[i] / b[i]).toFixed(1) + "× more engagement");
+      svg.appendChild(hit);
+    });
+    document.getElementById(id).appendChild(svg);
+  }
+
+  // ---- Engagement ---------------------------------------------------------
+  kpis("k-engagement", [
+    { label: "Sessions, week 10", value: fmt(SESSIONS[9]), note: "+167% vs week 1" },
+    { label: "Avg engagement time", value: "1:12", note: 'Target 1:30 · <span class="below">below</span>' },
+    { label: "Pages per session", value: PAGES_PER[9].toFixed(2), note: 'Target 2.0 · <span class="below">below</span>' },
+    { label: "Site → newsletter", value: "1.8%", note: 'Target 1.5% · <span class="met">met</span>' }
+  ]);
+  lineChart("c-sessions", WEEKS, SESSIONS, { max: 600, ticks: [0, 200, 400, 600], tickFmt: fmt, valFmt: fmt, name: "Sessions", aria: "Weekly sessions rising from 210 in week 1 to 560 in week 10", extra: function (i) { return "Pages per session: " + PAGES_PER[i].toFixed(2); } });
+  table("t-sessions", ["Week", "Sessions", "Pages per session"], WEEKS.map(function (w, i) { return [w, fmt(SESSIONS[i]), PAGES_PER[i].toFixed(2)]; }));
+  hBars("c-entry", ENTRY.map(function (e) { return { label: e.page, v: e.share }; }), { labelW: 210, max: 0.3, fmt: function (v) { return pct(v); }, aria: "Top entry pages by share of sessions" });
+
+  // ---- Content ------------------------------------------------------------
+  kpis("k-content", [
+    { label: "Social engagement rate", value: "3.4%", note: 'Target 3% · <span class="met">met</span>' },
+    { label: "Top platform", value: "LinkedIn", note: "42% of engagement" },
+    { label: "Event vs evergreen", value: "2.6×", note: "engagement rate, all platforms" },
+    { label: "Posts reviewed", value: "118", note: "weeks 1 to 10, 4 platforms" }
+  ]);
+  hBars("c-platform", PLATFORMS.map(function (p) { return { label: p.p, v: p.share }; }), { labelW: 90, max: 0.5, highlight: 0, fmt: function (v) { return pct(v); }, aria: "Share of social engagement: LinkedIn 42%, Facebook 28%, Instagram 22%, Other 8%" });
+  table("t-platform", ["Platform", "Share of engagement"], PLATFORMS.map(function (p) { return [p.p, pct(p.share)]; }));
+  groupedBars("c-eventposts", PLATFORMS.map(function (p) { return p.p; }), PLATFORMS.map(function (p) { return p.ev; }), PLATFORMS.map(function (p) { return p.ever; }), { max: 0.08, ticks: [0, 0.02, 0.04, 0.06, 0.08], aName: "Tied to a program", bName: "Evergreen wellness", aria: "Engagement rate for event-tied posts is two to three times evergreen posts on every platform" });
+  table("t-eventposts", ["Platform", "Event posts", "Evergreen posts", "Ratio"], PLATFORMS.map(function (p) { return [p.p, pct(p.ev, 1), pct(p.ever, 1), (p.ev / p.ever).toFixed(1) + "×"]; }));
+
+  // ---- Email --------------------------------------------------------------
+  var listSize = SEGMENTS.reduce(function (a, s) { return a + s.n; }, 0);
+  kpis("k-email", [
+    { label: "List size", value: fmt(listSize), note: "+3.1% this month (target 2%)" },
+    { label: "Open rate", value: "42%", note: 'Target 35% · <span class="met">met</span>' },
+    { label: "Click-through rate", value: "5.8%", note: 'Target 4% · <span class="met">met</span>' },
+    { label: "Active in last 90 days", value: pct((listSize - SEGMENTS[4].n) / listSize), note: 'Target 50% · <span class="met">met</span>' }
+  ]);
+  table("t-segments", ["Segment", "Subscribers", "Open rate", "CTR", "Click → registered"], SEGMENTS.map(function (s) { return [s.s, fmt(s.n), pct(s.open), pct(s.ctr, 1), pct(s.reg)]; }), function (i) { return SEGMENTS[i].flag; });
+  document.getElementById("t-segments").insertAdjacentHTML("beforeend", '<p class="insight"><b>New subscribers open and click, but only 12% of their clicks become registrations.</b> They now get a three-email welcome series that ends with one beginner session.</p>');
+  funnel("c-emailfunnel", EMAIL_FUNNEL, { flagSteps: [3, 4], aria: "Per 1,000 delivered: 420 opened, 58 clicked, 21 started registration, 14 registered" });
+  table("t-emailfunnel", ["Step", "Count", "Of previous"], EMAIL_FUNNEL.map(function (s, i) { return [s[0], fmt(s[1]), i ? pct(s[1] / EMAIL_FUNNEL[i - 1][1]) : "—"]; }));
+
+  // ---- Conversion ---------------------------------------------------------
+  kpis("k-conversion", [
+    { label: "Newsletter sign-ups", value: fmt(FUNNEL[2][1]), note: "last 30 days" },
+    { label: "Registration rate", value: pct(REG_RATE[5]), note: "up from 20% in January" },
+    { label: "Subscriber → first event", value: "6.2%", note: 'Target 5% · <span class="met">met</span>' },
+    { label: "Returning attendees", value: pct(FUNNEL[4][1] / FUNNEL[3][1]), note: 'Target 30% · <span class="met">met</span>' }
+  ]);
+  funnel("c-funnel", FUNNEL, { flagSteps: [2], aria: "Audience funnel from 2,240 site visits to 13 returning attendees" });
+  table("t-funnel", ["Stage", "People", "Of previous"], FUNNEL.map(function (s, i) { return [s[0], fmt(s[1]), i ? pct(s[1] / FUNNEL[i - 1][1], 1) : "—"]; }));
+  document.getElementById("c-funnel").insertAdjacentHTML("afterend", '<p class="insight"><b>Interest to sign-up is the narrowest step.</b> Readers who explore the site rarely join the list, which is why every reflection post now carries a sign-up call to action.</p>');
+  lineChart("c-regrate", MONTHS, REG_RATE, { max: 0.8, ticks: [0, 0.2, 0.4, 0.6, 0.8], tickFmt: function (t) { return pct(t); }, valFmt: function (v) { return pct(v); }, name: "Registration rate", target: null, aria: "Registration rate rising from 20% in January to 60% in June" });
+  table("t-regrate", ["Month", "Registration rate"], MONTHS.map(function (mo, i) { return [mo, pct(REG_RATE[i])]; }));
+
+  // ---- Tabs and table toggles --------------------------------------------
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  function select(tab) {
+    tabs.forEach(function (t) { var on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute("aria-controls")).classList.toggle("hidden", !on); });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(t); history.replaceState(null, "", "#" + t.id.replace("tab-", "")); });
+    t.addEventListener("keydown", function (e) { var j = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : -1; if (j >= 0) { tabs[j].focus(); tabs[j].click(); } });
+  });
+  var initial = document.getElementById("tab-" + location.hash.slice(1));
+  if (initial) select(initial);
+  Array.prototype.forEach.call(document.querySelectorAll(".toggle"), function (b) {
+    b.addEventListener("click", function () {
+      var key = b.getAttribute("data-table"), t = document.getElementById("t-" + key), c = document.getElementById("c-" + key);
+      var showTable = t.classList.contains("hidden");
+      t.classList.toggle("hidden", !showTable); c.classList.toggle("hidden", showTable);
+      b.textContent = showTable ? "Show chart" : "Show table";
+    });
+  });
+})();
+</script>
+</body>
+</html>
