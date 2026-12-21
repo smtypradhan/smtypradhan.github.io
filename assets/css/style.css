@@ -858,3 +858,18 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .hero-grid > .hero-side { margin-top: 0; }
   .hero-desc { margin-bottom: 1.25rem; }
 }
+
+/* HERO: one column, full width; Opportunities card + Resume sit below the intro */
+.hero-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+.hero-grid > .hero-side {
+  margin-top: 0; justify-self: stretch; width: 100%;
+  flex-direction: row; align-items: center; justify-content: flex-start; gap: 1.25rem; flex-wrap: wrap;
+}
+.hero-side > .stats-col { width: auto; }
+.hero-desc { max-width: none; }
+@media (max-width: 560px) {
+  .hero-grid { gap: 1.5rem; }
+  .hero-grid > .hero-side { flex-direction: column; align-items: stretch; gap: 1rem; }
+  .hero-side > .stats-col { width: 100%; }
+  .hero-side > .hero-resume { align-self: flex-start; }
+}
