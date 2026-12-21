@@ -3,41 +3,124 @@
   "slug": "zero-point-meditation-analytics",
   "title": "Zero Point Meditation Center Analytics System",
   "cardTag": "Nonprofit · Analytics",
-  "tagline": "End-to-end analytics build: GA4 dashboard, email segmentation, website performance report and 30-page playbook.",
-  "summary": "An end-to-end analytics system for a nonprofit meditation center: a GA4 dashboard, email list segmentation, a website performance report and a 30-page analytics playbook.",
+  "tagline": "End-to-end analytics system for a NYC meditation nonprofit: GA4 and Looker Studio dashboard, email segmentation, website performance report and a 30-page analytics playbook.",
+  "summary": "An end-to-end marketing analytics system for Zero Point Meditation Center, a New York nonprofit: KPI framework, funnel map, GA4 and Looker Studio dashboard, email audience segmentation, a website performance report and a 30-page playbook the team runs without an analyst.",
   "category": "Dashboards",
-  "tags": ["nonprofit", "web-analytics", "ga4", "email-marketing", "dashboard"],
+  "tags": [
+    "nonprofit",
+    "web-analytics",
+    "ga4",
+    "email-marketing",
+    "dashboard"
+  ],
   "status": "shipped",
   "publishReady": true,
   "featured": false,
   "order": 4,
-  "dateStart": null,
-  "dateEnd": null,
-  "dateModified": "2026-11-14",
-  "role": null,
+  "dateStart": "2026-01",
+  "dateEnd": "2026-05",
+  "dateModified": "2026-12-21",
+  "role": "Analytics and Development Manager, Zero Point Meditation Center",
   "technologies": [
-    { "name": "GA4", "category": "tool" },
-    { "name": "Looker Studio", "category": "tool" },
-    { "name": "Excel", "category": "tool" }
+    {
+      "name": "GA4",
+      "category": "tool"
+    },
+    {
+      "name": "Looker Studio",
+      "category": "tool"
+    },
+    {
+      "name": "Google Search Console",
+      "category": "tool"
+    },
+    {
+      "name": "Excel",
+      "category": "tool"
+    },
+    {
+      "name": "SQL",
+      "category": "language"
+    },
+    {
+      "name": "WordPress",
+      "category": "tool"
+    },
+    {
+      "name": "Eventbrite",
+      "category": "tool"
+    },
+    {
+      "name": "A/B Testing",
+      "category": "skill"
+    },
+    {
+      "name": "Audience Segmentation",
+      "category": "skill"
+    }
   ],
   "caseStudy": {
-    "problem": null,
+    "problem": "Zero Point Meditation Center is a New York nonprofit that offers meditation classes, interfaith dialogues and community programs. It reached people through a WordPress site, LinkedIn, Facebook, Instagram, Eventbrite, Meetup and an email newsletter, but no one could see how those channels worked together. Posting was ad hoc, there was no view of which topics drew people in, and nothing traced the path from a first visit to a newsletter sign-up, a registration and a second visit. The team's real goal is in-person practice, moving people \"from screen to cushion\", and it had no way to measure it.",
+    "stakeholders": [
+      {
+        "who": "President and founding teacher",
+        "role": "Sponsor; set the mission filter for every KPI"
+      },
+      {
+        "who": "Program and events team",
+        "role": "Uses registrations and attendance to plan programs"
+      },
+      {
+        "who": "Future staff and interns",
+        "role": "Own monthly reporting after handoff"
+      }
+    ],
     "approach": [
-      "Built a GA4 dashboard.",
-      "Segmented the email audience.",
-      "Produced a website performance report.",
-      "Wrote a 30-page analytics playbook."
+      "Discovery and audit (weeks 1 to 3): aligned with the President on mission and goals, reviewed the website, email and social channels, benchmarked meditation and nonprofit organizations, and drafted brand guidelines and a website wireframe.",
+      "Defined a KPI framework and funnel map with five stages (awareness, interest, intent, action, retention), filtering every metric through two questions: does it bring the right people closer, and does it move them from screen to cushion? Metrics that fail both were cut as vanity.",
+      "Website performance analysis (weeks 4 to 5): set baselines for sessions, engagement time and pages per session in GA4 and Search Console, found the drop-off pages, and inventoried content across every platform.",
+      "Content and social analytics (weeks 6 to 7): looked past likes to engagement rate and shares, and found that LinkedIn drove 42% of social engagement and event-tied posts earned two to three times the engagement of evergreen posts.",
+      "Email audience segmentation (weeks 8 to 10): segmented subscribers by engagement behavior and traced conversion paths from email to registration. Open rates were strong, but the drop between click and registration was the biggest gap.",
+      "Ran A/B funnel tests across programs and interest segments, simplified the path from email to registration, and set up a UTM convention and an event tracking plan so email, site and Eventbrite data connect.",
+      "Built a four-tab Looker Studio dashboard on GA4 (Engagement, Content, Email, Conversion) and wrote the playbook: KPI definitions, data sources and owners, weekly, monthly and quarterly reporting routines, and a monthly report template."
     ],
-    "solution": "An end-to-end analytics build covering web analytics, email segmentation, reporting and documentation.",
+    "solution": "A working analytics system the center runs on its own: a KPI sheet tied to its mission, a five-stage funnel map, a four-tab dashboard for weekly and monthly review, email segments that target the click-to-registration gap, and a 30-page playbook with a companion optimization playbook of channel-by-channel experiments. The interactive demo linked on this page recreates the dashboard with illustrative data, because the center's audience data is private.",
     "impactMetrics": [
-      { "label": "Playbook", "value": "30 pages" }
+      {
+        "label": "Web traffic growth",
+        "value": "6×",
+        "description": "in six months, from multi-channel content and engagement analysis"
+      },
+      {
+        "label": "Registration rate",
+        "value": "20% → 60%",
+        "description": "after A/B funnel tests across programs and interest segments"
+      },
+      {
+        "label": "Analytics playbook",
+        "value": "30 pages",
+        "description": "KPIs, data sources, reporting routines and templates for handoff"
+      }
     ],
-    "learnings": null
+    "businessOutcome": [
+      "Contributed to more than $50K in membership revenue.",
+      "Benchmarked 30 meditation and nonprofit organizations and identified 5 partnership and funding opportunities that turned into partnerships and grants."
+    ],
+    "learnings": "The most useful metric was the one nobody tracked: how many subscribers come to a first event. Rising traffic looked like success until segmentation showed the leak sat between an email click and a registration. I also learned to ship a KPI sheet that admits what isn't measured yet, with a maturity stage and an owner for each metric, rather than a polished dashboard full of placeholder numbers."
   },
-  "links": {},
+  "links": {
+    "liveUrl": "/projects/zero-point-meditation-analytics/dashboard/"
+  },
   "coverImage": {},
   "seo": {
     "schemaType": "CreativeWork",
-    "keywords": ["nonprofit analytics", "ga4 dashboard", "looker studio", "email segmentation"]
+    "keywords": [
+      "nonprofit analytics",
+      "ga4 dashboard",
+      "looker studio",
+      "email segmentation",
+      "marketing analytics playbook",
+      "funnel analysis"
+    ]
   }
 }
