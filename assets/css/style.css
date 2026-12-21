@@ -839,7 +839,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   align-items: center;
 }
 .listen-note { color: var(--gray-2); line-height: 1.6; }
-.listen-player { border-radius: 12px; overflow: hidden; min-height: 152px; }
+.listen-player { border-radius: 12px; overflow: hidden; min-height: 80px; }
 .listen-player iframe { display: block; border: 0; border-radius: 12px; }
 @media (max-width: 760px) {
   .listen-grid { grid-template-columns: 1fr; gap: 1.25rem; }
