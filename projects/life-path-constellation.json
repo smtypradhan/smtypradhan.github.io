@@ -60,7 +60,7 @@
     }
   ],
   "caseStudy": {
-    "problem": "A five-pillar life plan (spirituality, career, finance, relationships, health) existed only as a static written doc — easy to draft once and easy to never open again. And a list of finished tasks says nothing about whether a busy week was a good one.",
+    "problem": "Without a clear roadmap, your plans remain a static document or forgotten journal that you can't go back to. In the current environment where algorithms run your life, productivity can feel over-optimized. This is why Anchor helps you set intentions and stay aligned with how you feel. Rooted in the Five Constants, we make doing things feel wholesome and aligned. Focused on 5 core areas of your life - Spirituality, Relationships, Health, Career and Finance.",
     "approach": [
       "Modeled each pillar as a branch of a radial constellation with three time-horizon stars — 1 week, 1 month, 1 year — around a central 'you are here' hub, with each pillar's 5- and 10-year vision kept as its long view. Saved maps migrate automatically between versions.",
       "Applied a colorblind-safe, contrast-validated categorical color system — checked with a validator script rather than eyeballed — so each pillar reads as a distinct identity in both the visual map and a plain-text accessible table view.",
@@ -94,7 +94,7 @@
   "links": {
     "liveUrl": "https://smtypradhan.github.io/projects/life-path-constellation/demos/",
     "changelogUrl": "https://smtypradhan.github.io/projects/life-path-constellation/demos/changelog.html",
-    "caseStudyUrl": "https://smtypradhan.github.io/projects/life-path-constellation/"
+    "caseStudyUrl": "https://smtypradhan.github.io/projects/life-path-constellation/demos/"
   },
   "coverImage": {
     "src": "/assets/images/projects/life-path-constellation/cover-v2.png",
