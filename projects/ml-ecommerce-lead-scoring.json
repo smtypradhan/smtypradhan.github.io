@@ -5,7 +5,7 @@
   "cardTag": "ML · EdTech Sales",
   "tagline": "Logistic-regression lead scoring (0–100) to lift an online-education sales team off a ~30% conversion rate: AUC 0.97, and 92% of flagged 'hot' leads converted.",
   "summary": "A lead scoring model for X Education, an online course platform whose leads converted at only about 30% against a CEO target of 80%. A 12-variable logistic regression scores ~9,000 leads from 0 to 100 (AUC 0.97, ~92% accuracy on held-out data), so the sales team can focus calls on the leads most likely to buy.",
-  "category": "Data & AI",
+  "category": "AI + ML",
   "tags": ["machine-learning", "logistic-regression", "lead-scoring", "sales-analytics", "edtech", "python"],
   "status": "shipped",
   "publishReady": true,

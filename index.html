@@ -41,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261221b" />
 </head>
 <body>
 
@@ -104,11 +104,11 @@
       <a href="https://github.com/smtypradhan" target="_blank" rel="noopener" class="see-all">All on GitHub ↗</a>
     </div>
     <div style="margin-top:2rem"></div>
-    <div class="filter-tabs">
-      <button class="ftab active" aria-pressed="true" onclick="filterProjects('all',this)">All</button>
-      <button class="ftab" aria-pressed="false" onclick="filterProjects('data',this)">Data &amp; AI</button>
-      <button class="ftab" aria-pressed="false" onclick="filterProjects('dashboard',this)">Dashboards</button>
-      <button class="ftab" aria-pressed="false" onclick="filterProjects('strategy',this)">Strategy</button>
+    <div id="featured-project"></div>
+    <div class="filter-tabs" role="group" aria-label="Project categories">
+      <button class="ftab active" aria-pressed="true" onclick="filterProjects('ai',this)">AI + ML</button>
+      <button class="ftab" aria-pressed="false" onclick="filterProjects('analytics',this)">Analytics + Dashboards</button>
+      <button class="ftab" aria-pressed="false" onclick="filterProjects('decks',this)">Decks + Strategy</button>
     </div>
     <div class="project-grid" id="project-grid">
       <!-- Cards are added by assets/js/projects-loader.js from projects/*.json -->
@@ -485,7 +485,7 @@
 </footer>
 
 
-<script src="assets/js/main.js"></script>
-<script src="assets/js/projects-loader.js?v=20261221" defer></script>
+<script src="assets/js/main.js?v=20261221b"></script>
+<script src="assets/js/projects-loader.js?v=20261221b" defer></script>
 </body>
 </html>

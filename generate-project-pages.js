@@ -143,8 +143,8 @@ ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">\n` : ""}
 ${buildJsonLd(project)}
 </script>
 
-<link rel="stylesheet" href="/assets/css/style.css?v=20261221">
-<link rel="stylesheet" href="/assets/css/project-page.css?v=20261221">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261221b">
+<link rel="stylesheet" href="/assets/css/project-page.css?v=20261221b">
 </head>
 <body class="project-page">
   <a class="back-link" href="/#work">&larr; All projects</a>

@@ -9,7 +9,7 @@
     "recruiter": "Built and shipped an interview-prep product end to end: content design across SQL, experimentation, Python, BI and cases, a local-first web app, Supabase auth with row-level security, and a weekly progress view, tested in a headless browser and verified against the database.",
     "consultant": "Turns interview prep into a system: diagnose weak topics, drill with feedback, rehearse under realistic pressure, and review weekly with an if-then plan, designed around habit research rather than fragile daily streaks."
   },
-  "category": "Data & AI",
+  "category": "AI + ML",
   "tags": [
     "interview-prep",
     "sql",
