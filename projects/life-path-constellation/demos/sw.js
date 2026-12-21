@@ -1,6 +1,6 @@
 /* Anchor service worker: keeps the app shell available offline.
    Never touches Supabase requests, so account data always comes from the server. */
-const CACHE = "anchor-v2.0.0";
+const CACHE = "anchor-v2.0.1";
 const SHELL = ["./", "./index.html", "./changelog.html", "./manifest.webmanifest", "./icons/favicon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 const RUNTIME_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
