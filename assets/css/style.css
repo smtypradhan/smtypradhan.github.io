@@ -743,37 +743,55 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   gap: var(--grid-gap); margin-bottom: var(--block-gap);
 }
 .ref-card {
-  position: relative; display: flex; flex-direction: column; gap: 1.25rem;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto; align-items: center; gap: 0.75rem 1rem;
   padding: var(--card-pad); border-radius: var(--r-lg);
-  background: var(--white); border: var(--border); border-top: 4px solid var(--accent);
-  box-shadow: 0 6px 24px rgba(20, 35, 60, 0.06);
+  background: linear-gradient(180deg, var(--accent-muted) 0, var(--white) 9rem);
+  border: var(--border); overflow: hidden;
+  box-shadow: 0 1px 2px rgba(20, 35, 60, 0.04), 0 8px 24px rgba(20, 35, 60, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
+/* thin accent bar on the left instead of the heavy top border */
+.ref-card::after {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+}
+.ref-card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(20, 35, 60, 0.05), 0 16px 36px rgba(20, 35, 60, 0.12); }
+/* large opening quote mark that leads into the text */
 .ref-card::before {
-  content: '\201C'; position: absolute; top: 0.4rem; right: 1.25rem;
-  font-family: Georgia, serif; font-size: 84px; line-height: 1; color: var(--accent); opacity: 0.12;
+  content: '\201C'; grid-column: 1 / -1; display: block; height: 2.25rem;
+  font-family: Georgia, serif; font-size: 72px; line-height: 1; color: var(--accent-bright);
 }
-.ref-quote { font-size: 20px; line-height: 1.6; color: var(--black); flex: 1; padding-right: 2.25rem; }
-.ref-person { display: flex; align-items: center; gap: 0.85rem; }
-.ref-person .rec-avatar { flex-shrink: 0; }
-.ref-meta { display: flex; flex-direction: column; gap: 2px; }
+.ref-quote {
+  grid-column: 1 / -1; font-size: 20px; line-height: 1.65; color: var(--black);
+  padding-bottom: 1.25rem; margin-bottom: 0.5rem; border-bottom: var(--border); align-self: stretch;
+}
+.ref-person { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+.ref-person .rec-avatar {
+  flex-shrink: 0; width: 48px; height: 48px; font-size: 17px;
+  background: var(--accent); color: var(--white);
+  box-shadow: 0 0 0 3px var(--white), 0 0 0 4px var(--accent-light);
+}
+.ref-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ref-badge {
   align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 500; letter-spacing: 0.04em;
-  padding: 2px 8px; border-radius: 999px; background: var(--gray-6); color: var(--accent);
+  padding: 2px 8px; border-radius: 999px; background: var(--accent-muted); color: var(--accent);
 }
 .ref-profile {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
-  font-size: 16px; font-weight: 500; color: var(--white) !important;
-  background: #0a66c2; padding: 8px 14px; border-radius: var(--r);
-  transition: opacity 0.2s;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font-size: 15px; font-weight: 500; color: #0a66c2 !important;
+  background: var(--white); border: 1px solid #0a66c2;
+  padding: 6px 14px; border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
 }
-.ref-profile:hover { opacity: 0.85; }
+.ref-profile:hover { background: #0a66c2; color: var(--white) !important; }
 .rec-all { display: inline-block; margin-top: 1.25rem; }
 @media (max-width: 760px) {
   .ref-grid { grid-template-columns: 1fr; }
   .ref-quote { font-size: 19px; }
+  .ref-card { grid-template-columns: 1fr; }
+  .ref-profile { justify-self: start; }
 }
-.ref-quote::before { content: '\201C'; }
-.ref-quote::after { content: '\201D'; }
 /* Odd number of top references: the last card spans the full row */
 @media (min-width: 761px) {
   .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -786,21 +804,16 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   gap: var(--grid-gap); margin-bottom: var(--block-gap);
 }
 .cert-card {
-  display: flex; flex-direction: column; gap: 0.5rem;
+  display: flex; flex-direction: column; gap: 0.35rem;
   padding: var(--card-pad); border-radius: var(--r-lg);
   background: var(--accent); color: var(--white);
   transition: transform 0.15s, box-shadow 0.15s;
 }
 .cert-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(20, 35, 60, 0.18); }
-.cert-mark {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; border-radius: 50%; margin-bottom: 0.5rem;
-  background: rgba(255,255,255,0.12); font-size: 16px; font-weight: 600; letter-spacing: 0.04em;
-}
-.cert-name { font-size: 26px; font-weight: 500; line-height: 1.2; }
+.cert-name { font-size: 20px; font-weight: 500; line-height: 1.3; }
 .cert-src { font-size: 16px; color: rgba(255,255,255,0.7); }
 .cert-cta {
-  margin-top: auto; padding-top: 1rem; font-size: 17px; font-weight: 500;
+  margin-top: auto; padding-top: 1.5rem; font-size: 17px; font-weight: 500;
   color: var(--white); border-bottom: 1px solid rgba(255,255,255,0.4); align-self: flex-start;
 }
 
@@ -820,14 +833,13 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 .cert-track > li { flex: 0 0 auto; scroll-snap-align: start; }
 .cert-slide {
-  display: flex; flex-direction: column; gap: 0.35rem; width: 240px; height: 100%;
+  display: flex; flex-direction: column; gap: 0.4rem; width: 240px; height: 100%;
   padding: var(--tile-pad); border: var(--border); border-radius: var(--r-lg);
   background: var(--white); position: relative; transition: border-color 0.15s, background 0.15s;
 }
 .cert-slide:hover { border-color: var(--accent-bright); background: var(--accent-muted); }
 .cert-kind { font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-bright); }
-.cert-slide-name { font-size: 20px; font-weight: 500; color: var(--black); line-height: 1.3; padding-right: 1.25rem; }
-.cert-slide .course-link__arrow { position: absolute; top: 1rem; right: 1rem; }
+.cert-slide-name { font-size: 17px; font-weight: 500; color: var(--black); line-height: 1.3; }
 @media (max-width: 760px) {
   .cert-grid { grid-template-columns: 1fr; }
   .cert-slide { width: 72vw; max-width: 260px; }
