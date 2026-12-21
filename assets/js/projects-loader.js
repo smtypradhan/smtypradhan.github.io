@@ -16,10 +16,12 @@
  * each card's data-cat attribute and toggles display — it does not know
  * anything about JSON. New cards get a data-cat mapped from their JSON
  * `category` field via CATEGORY_TO_SLUG below, so they participate in the
- * existing filter tabs (All / Data & AI / Dashboards / Strategy) with no
- * HTML changes. A category with no mapping falls back to "data" (the
- * broadest existing bucket) and logs a console warning rather than
- * silently vanishing from every filter.
+ * filter tabs (AI + ML / Analytics + Dashboards / Decks + Strategy) with no
+ * HTML changes. A category with no mapping falls back to "ai" and logs a
+ * console warning rather than silently vanishing from every filter.
+ *
+ * Featured: the first project with "featured": true is shown as a large
+ * spotlight in #featured-project above the tabs, and left out of the grid.
  *
  * No dependencies — plain fetch + DOM, no build step.
  */
@@ -30,10 +32,13 @@
   const MANIFEST_URL = "/projects/manifest.json";
   const PROJECT_URL = (slug) => `/projects/${slug}.json`;
 
+  const FEATURED_SELECTOR = "#featured-project";
+  const DEFAULT_FILTER = "ai";
+
   const CATEGORY_TO_SLUG = {
-    "Data & AI": "data",
-    "Dashboards": "dashboard",
-    "Strategy": "strategy",
+    "AI + ML": "ai",
+    "Analytics + Dashboards": "analytics",
+    "Decks + Strategy": "decks",
   };
 
   async function fetchJSON(url) {
@@ -72,10 +77,10 @@
     const slug = CATEGORY_TO_SLUG[category];
     if (!slug) {
       console.warn(
-        `[projects-loader] no filter-tab mapping for category "${category}" — defaulting to "data". ` +
+        `[projects-loader] no filter-tab mapping for category "${category}" — defaulting to "ai". ` +
         `Add it to CATEGORY_TO_SLUG in assets/js/projects-loader.js.`
       );
-      return "data";
+      return "ai";
     }
     return slug;
   }
@@ -95,6 +100,30 @@
     `.trim();
   }
 
+  function featuredTemplate(project) {
+    const links = project.links || {};
+    const caseStudy = `/projects/${project.slug}/`;
+    const live = links.liveUrl;
+    const stack = (project.technologies || []).slice(0, 4).map((t) => t.name);
+    const img = project.coverImage;
+    return `
+      <article class="featured-card" data-slug="${escapeHTML(project.slug)}">
+        ${img ? `<a class="featured-media" href="${escapeHTML(live || caseStudy)}"><img src="${escapeHTML(img.src)}" alt="${escapeHTML(img.alt)}" width="${img.width}" height="${img.height}" loading="lazy"></a>` : ""}
+        <div class="featured-body">
+          <span class="featured-label">★ Featured</span>
+          <h3>${escapeHTML(project.title)}</h3>
+          <p class="featured-tagline">${escapeHTML(project.tagline)}</p>
+          <p class="featured-summary">${escapeHTML((project.audienceHooks && project.audienceHooks.recruiter) || project.summary)}</p>
+          <div class="chips">${stack.map((name) => `<span class="chip">${escapeHTML(name)}</span>`).join("")}</div>
+          <div class="featured-actions">
+            ${live ? `<a class="btn-resume" href="${escapeHTML(live)}">Open the app ↗</a>` : ""}
+            <a class="link-primary" href="${escapeHTML(caseStudy)}">Read the case study</a>
+          </div>
+        </div>
+      </article>
+    `.trim();
+  }
+
   function bindHover(el) {
     // main.js binds the custom-cursor hover effect once, on page load, to
     // elements that exist at that moment — these cards are added after
@@ -110,11 +139,23 @@
       return;
     }
     try {
-      const projects = await loadAllProjects();
+      const all = await loadAllProjects();
+      const featuredSlot = document.querySelector(FEATURED_SELECTOR);
+      const featured = featuredSlot ? all.find((p) => p.featured === true) : null;
+      if (featured) {
+        featuredSlot.innerHTML = featuredTemplate(featured);
+        featuredSlot.querySelectorAll("a").forEach(bindHover);
+      }
+      const projects = all.filter((p) => p !== featured);
       projects.forEach((project) => {
         grid.insertAdjacentHTML("beforeend", cardTemplate(project));
         const card = grid.querySelector(`[data-slug="${project.slug}"]`);
         if (card) bindHover(card);
+      });
+      // Apply the active tab now that the cards exist.
+      const cat = window.activeProjectFilter || DEFAULT_FILTER;
+      grid.querySelectorAll(".project-card").forEach((card) => {
+        card.style.display = card.dataset.cat === cat ? "flex" : "none";
       });
     } catch (err) {
       console.error("[projects-loader] failed to load projects:", err);

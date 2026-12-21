@@ -5,7 +5,7 @@
   "cardTag": "ML · Retail",
   "tagline": "Two-stage ML pipeline: K-Means payer segmentation + Random Forest late-payment prediction — 81% precision across 94K invoices and $466M in open receivables.",
   "summary": "A two-stage machine learning pipeline for Schuster, a global sports-goods retailer: K-Means segments 690 customer accounts into three payer profiles, and a tuned Random Forest flags late payments with 81% precision. Applied to 78K open invoices ($466M) so the collections team can work the riskiest accounts first.",
-  "category": "Data & AI",
+  "category": "AI + ML",
   "tags": ["machine-learning", "clustering", "classification", "accounts-receivable", "retail", "python"],
   "status": "shipped",
   "publishReady": true,

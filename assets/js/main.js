@@ -30,13 +30,14 @@ if (fancyCursor && dot && ring) {
 
 /* PROJECT FILTER */
 function filterProjects(cat, btn) {
+  window.activeProjectFilter = cat;
   document.querySelectorAll('.ftab').forEach(b => {
     b.classList.remove('active');
     b.setAttribute('aria-pressed', 'false');
   });
   btn.classList.add('active');
   btn.setAttribute('aria-pressed', 'true');
-  document.querySelectorAll('.project-card').forEach(card => {
+  document.querySelectorAll('#project-grid .project-card').forEach(card => {
     card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
   });
 }
