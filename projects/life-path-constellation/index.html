@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anchor: rate your week in 30 seconds — Smirti Pradhan — Data &amp; Analytics</title>
+<meta name="description" content="Anchor (first built as Life Path Constellation) turns a five-pillar life plan — spirituality, career, finance, relationships, health — into a constellation map and a ten-minute weekly ritual. Goals are rooted in five classical virtues, and every week sets what you completed beside how aligned it felt, because done is not the same as aligned.">
+<link rel="canonical" href="https://smtypradhan.github.io/projects/life-path-constellation/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Smirti Pradhan — Data &amp; Analytics">
+<meta property="og:title" content="Anchor">
+<meta property="og:description" content="Anchor (first built as Life Path Constellation) turns a five-pillar life plan — spirituality, career, finance, relationships, health — into a constellation map and a ten-minute weekly ritual. Goals are rooted in five classical virtues, and every week sets what you completed beside how aligned it felt, because done is not the same as aligned.">
+<meta property="og:url" content="https://smtypradhan.github.io/projects/life-path-constellation/">
+<meta property="og:image" content="https://smtypradhan.github.io/assets/images/projects/life-path-constellation/cover-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Anchor">
+<meta name="twitter:description" content="Anchor (first built as Life Path Constellation) turns a five-pillar life plan — spirituality, career, finance, relationships, health — into a constellation map and a ten-minute weekly ritual. Goals are rooted in five classical virtues, and every week sets what you completed beside how aligned it felt, because done is not the same as aligned.">
+<meta name="twitter:image" content="https://smtypradhan.github.io/assets/images/projects/life-path-constellation/cover-v2.png">
+
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Anchor",
+  "description": "Anchor (first built as Life Path Constellation) turns a five-pillar life plan — spirituality, career, finance, relationships, health — into a constellation map and a ten-minute weekly ritual. Goals are rooted in five classical virtues, and every week sets what you completed beside how aligned it felt, because done is not the same as aligned.",
+  "url": "https://smtypradhan.github.io/projects/life-path-constellation/",
+  "image": "https://smtypradhan.github.io/assets/images/projects/life-path-constellation/cover-v2.png",
+  "dateCreated": "2026-08-14",
+  "dateModified": "2026-12-16",
+  "creator": {
+    "@type": "Person",
+    "name": "Smirti Pradhan",
+    "url": "https://smtypradhan.github.io"
+  },
+  "keywords": "life planning app, weekly review ritual, goal tracker, reflective journaling, mindfulness, five virtues, data visualization, progressive web app",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "alternateName": "Life Path Constellation",
+  "softwareVersion": "2.0",
+  "installUrl": "https://smtypradhan.github.io/projects/life-path-constellation/demos/",
+  "releaseNotes": "https://smtypradhan.github.io/projects/life-path-constellation/demos/changelog.html"
+}
+</script>
+
+<style>
+:root{--bg:#0d0d0d;--s:#15161c;--s2:#1f2029;--tx:#fff;--tx2:#c3c2b7;--mut:#a3a199;--line:#2c2d33;--gold:#f0c454}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Outfit,system-ui,sans-serif;padding-bottom:88px}
+.w{max-width:960px;margin:0 auto;padding:0 18px}
+a{color:var(--gold)}
+.top{display:flex;justify-content:space-between;padding:14px 0;font-size:14px}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:12px 0 8px;font-weight:600}
+h2{font-size:22px;margin:0 0 6px}
+p{margin:0 0 12px;color:var(--tx2)}
+.btn{display:inline-block;background:var(--gold);color:#262100;font:600 16px Outfit,system-ui,sans-serif;text-decoration:none;border:1px solid var(--gold);border-radius:10px;padding:12px 18px;cursor:pointer}
+.btn.alt{background:none;color:var(--tx);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.key{font-size:13px;color:var(--mut)}
+.cs section{margin:36px 0 0;border-top:1px solid var(--line);padding-top:18px}
+.cs h2{font-size:20px;margin:0 0 10px}.cs li,.cs dd{color:var(--tx2)}.cs li{margin:0 0 8px}.cs dt{font-weight:600}.cs dd{margin:0 0 10px}
+.metric{border-left:3px solid var(--gold);padding-left:12px;margin:12px 0}.metric span{display:block}.metric__value{font-size:20px}.metric__desc{color:var(--mut);font-size:14px}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#0d0d0df2;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;align-items:center}
+.sticky span{font-size:14px;color:var(--tx2)}
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px}
+@media(max-width:720px){.sticky span{display:none}.sticky .btn{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<div class="w">
+<nav class="top"><a href="/#work">&larr; All projects</a><a href="demos/?src=case-top#signup">Open Anchor &rarr;</a></nav>
+<header>
+<h1>Done is not the same as aligned.</h1>
+<p>You can finish everything and still have a week that felt off.</p>
+<div class="row"><a class="btn" href="demos/?src=case-rate">Rate my week</a><a class="btn alt" href="demos/?src=case-hero#signup">Skip to the app</a></div>
+</header>
+<main class="cs">
+    <section><h2>Problem</h2><p>A five-pillar life plan (spirituality, career, finance, relationships, health) existed only as a static written doc — easy to draft once and easy to never open again. And a list of finished tasks says nothing about whether a busy week was a good one.</p></section>
+    
+    
+    <section>
+      <h2>Approach</h2>
+      <ol class="approach-steps">
+        <li>Modeled each pillar as a branch of a radial constellation with three time-horizon stars — 1 week, 1 month, 1 year — around a central &#39;you are here&#39; hub, with each pillar&#39;s 5- and 10-year vision kept as its long view. Saved maps migrate automatically between versions.</li>
+        <li>Applied a colorblind-safe, contrast-validated categorical color system — checked with a validator script rather than eyeballed — so each pillar reads as a distinct identity in both the visual map and a plain-text accessible table view.</li>
+        <li>Rooted every goal in the Five Constants of Confucian ethics (信 仁 禮 義 智), laid out on the classical Five Phases compass, with one reflection prompt per virtue.</li>
+        <li>Built an intention → action → reflection loop: a guided ten-minute weekly ritual, three focus stars, a five-minute free-writing journal, and a check-in that rates how each pillar felt.</li>
+        <li>Designed Insights around the gap between done and felt: an alignment score, a trend per pillar, and a plain-language weekly summary computed on the device, with nothing sent to an AI service.</li>
+        <li>Put the app behind private accounts (Supabase with row-level security) that sync the map, journal and files, with source-tagged sign-up links and SQL views that track beta members from sign-up to weekly check-in.</li>
+        <li>Made it installable as a Progressive Web App with offline support, calendar reminders, shareable map cards, and full search and social metadata (JSON-LD, Open Graph).</li>
+        <li>QA&#39;d every state — desktop, mobile, sign-up, sync, migration, ritual, share card — with headless-browser tests before each release.</li>
+      </ol>
+    </section>
+    <section><h2>Solution</h2><p>Anchor: an installable web app where goals live on a constellation map, tied to a virtue and starred into a weekly focus. A ten-minute weekly ritual clears the finished week, captures how each pillar felt, sets an intention and picks three focus stars. Insights and a weekly summary set what you completed beside how aligned it felt.</p></section>
+    
+    <section>
+      <h2>Impact</h2>
+      <div class="metrics-row">
+        
+        <div class="metric">
+          <span class="metric__value">5 × 3</span>
+          <span class="metric__label">Pillars × horizons</span>
+          <span class="metric__desc">a week, a month and a year for each pillar, plus a 5- and 10-year long view</span>
+        </div>
+
+        <div class="metric">
+          <span class="metric__value">10 min</span>
+          <span class="metric__label">Weekly ritual</span>
+          <span class="metric__desc">look back, feel, intend, focus — with a repeating calendar reminder</span>
+        </div>
+
+        <div class="metric">
+          <span class="metric__value">CVD-validated palette + non-visual table view</span>
+          <span class="metric__label">Accessibility</span>
+          <span class="metric__desc">colorblind-safe categorical colors, checked with a validator rather than eyeballed</span>
+        </div>
+      </div>
+    </section>
+    
+    <section><h2>Learnings</h2><p>Starting from a portable save file made trust the foundation: people can always take their data with them. Accounts came next, so a map can follow someone across devices while staying private to them. Version 2 taught the bigger lesson: the map is the hook, but the weekly ritual is the product. People return to a habit, not a chart.</p></section>
+
+    <section class="project-meta">
+      <h2>Details</h2>
+      <dl>
+        <dt>Role</dt><dd>Founder, designer and builder — positioning, information design, interaction design, accessibility, data model, and implementation.</dd>
+        <dt>Timeline</dt><dd>2026-08-14 – ongoing</dd>
+        <dt>Built with</dt><dd>HTML5 / CSS3, Vanilla JavaScript, SVG, Supabase (Postgres, Auth, Storage), Progressive Web App, Claude (Cowork), Playwright</dd>
+      </dl>
+    </section>
+  
+<section><h2>Changelog</h2><p>What changed in each release: <a href="demos/changelog.html">read the changelog</a>.</p></section>
+</main>
+</div>
+<div class="sticky"><span>A 10-minute weekly ritual. Free beta.</span><a class="btn" href="demos/?src=case-sticky#signup">Open Anchor (free)</a></div>
+</body>
+</html>
