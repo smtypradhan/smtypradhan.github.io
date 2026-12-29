@@ -132,6 +132,20 @@
     el.addEventListener("mouseleave", () => document.body.classList.remove("cursor-hover"));
   }
 
+  // The cards push everything below them down. If the visitor already jumped to
+  // a section (menu, arrow button or /#section link), take them back to it,
+  // unless they have scrolled on their own since.
+  let movedSinceJump = false;
+  ["wheel", "touchmove", "keydown"].forEach((type) =>
+    window.addEventListener(type, () => { movedSinceJump = true; }, { passive: true })
+  );
+  window.addEventListener("hashchange", () => { movedSinceJump = false; });
+
+  function realignToHash() {
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && !movedSinceJump) target.scrollIntoView();
+  }
+
   async function appendDataDrivenProjects() {
     const grid = document.querySelector(GRID_SELECTOR);
     if (!grid) {
@@ -157,6 +171,7 @@
       grid.querySelectorAll(".project-card").forEach((card) => {
         card.style.display = card.dataset.cat === cat ? "flex" : "none";
       });
+      realignToHash();
     } catch (err) {
       console.error("[projects-loader] failed to load projects:", err);
     }
