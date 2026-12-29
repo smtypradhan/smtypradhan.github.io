@@ -34,7 +34,8 @@ function urlEntry(loc, lastmod, changefreq, priority) {
 
 function main() {
   const manifest = readJSON(path.join(PROJECTS_DIR, "manifest.json"));
-  const entries = [urlEntry(`${SITE_ORIGIN}/`, todayISO(), "monthly", "1.0")];
+  const entries = [urlEntry(`${SITE_ORIGIN}/`, todayISO(), "monthly", "1.0"),
+    urlEntry(`${SITE_ORIGIN}/recommendations/`, todayISO(), "monthly", "0.7")];
   let included = 0;
 
   manifest.forEach((slug) => {
@@ -64,7 +65,7 @@ ${entries.join("\n")}
 </urlset>
 `;
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), xml, "utf8");
-  console.log(`Wrote sitemap.xml with ${entries.length} URL(s) (${included} published project page(s) + homepage).`);
+  console.log(`Wrote sitemap.xml with ${entries.length} URL(s) (${included} published project page(s) + homepage + recommendations).`);
 }
 
 main();

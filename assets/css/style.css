@@ -113,7 +113,7 @@ section { padding: var(--section-y) 0; }
   text-transform: uppercase; color: var(--accent-bright);
   margin-bottom: 0.5rem;
 }
-h2.section-title {
+h1.section-title, h2.section-title {
   font-family: var(--font-serif);
   font-size: 28px; font-weight: 500; color: var(--black);
   margin-bottom: var(--block-gap); line-height: 1.2;
@@ -884,4 +884,23 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .hero-grid > .hero-side { flex-direction: column; align-items: stretch; gap: 1rem; }
   .hero-side > .stats-col { width: 100%; }
   .hero-side > .hero-resume { align-self: flex-start; }
+}
+
+/* RECOMMENDATIONS PAGE (/recommendations/) */
+.page-top { margin-top: 54px; padding-top: 3rem; }
+.page-back { display: inline-block; margin-bottom: 2rem; font-size: 18px; color: var(--accent-bright); }
+.page-back:hover { text-decoration: underline; }
+.nav-links a[aria-current="page"] { color: var(--black); font-weight: 500; }
+@media (max-width: 760px) {
+  .page-top { padding-top: 2rem; }
+  .page-back { margin-bottom: 1.25rem; }
+  .nav-links li:has(> a[href^="/#"]), .nav-links li:has(> a.nav-recs) { display: none; } /* still in hero */
+}
+/* Six nav links beside the name: tighten on small laptops and tablets */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .nav-links { gap: 1.25rem; }
+  .nav-links a { font-size: 17px; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .nav-links li:has(> a.nav-blog), .nav-links li:has(> a[href$="#experience"]) { display: none; }
 }
