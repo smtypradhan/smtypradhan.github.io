@@ -904,3 +904,23 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 @media (min-width: 761px) and (max-width: 960px) {
   .nav-links li:has(> a.nav-blog), .nav-links li:has(> a[href$="#experience"]) { display: none; }
 }
+
+/* SECTION JUMP BUTTONS (hero): one arrow button per homepage section */
+.section-jumps { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.jump-btn {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  min-height: 44px; padding: 6px 16px;
+  font-size: 18px; font-weight: 500; color: var(--accent);
+  background: var(--white); border: 1px solid var(--accent-light); border-radius: var(--r);
+  transition: border-color 0.15s, background 0.15s;
+}
+.jump-btn:hover { background: var(--accent-muted); border-color: var(--accent-bright); }
+.jump-arrow { transition: transform 0.15s; }
+.jump-btn:hover .jump-arrow { transform: translateY(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .jump-arrow { transition: none; }
+  .jump-btn:hover .jump-arrow { transform: none; }
+}
+@media (max-width: 760px) {
+  section[id] { scroll-margin-top: 1.5rem; } /* keep section titles clear of the fixed nav */
+}
