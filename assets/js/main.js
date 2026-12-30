@@ -21,7 +21,7 @@ if (fancyCursor && dot && ring) {
   }
   animCursor();
 
-  const hoverEls = 'a, button, .project-card, .org-card, .c-dot, .ftab';
+  const hoverEls = 'a, button, summary, .project-card, .org-card, .c-dot, .ftab';
   document.querySelectorAll(hoverEls).forEach(el => {
     el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
     el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
@@ -140,4 +140,19 @@ document.addEventListener('DOMContentLoaded', () => { highlightRec(0); });
   track.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   update();
+})();
+
+/* NAV MENU: close after picking a section, clicking elsewhere or pressing Escape */
+(function () {
+  const menu = document.querySelector('.nav-menu');
+  if (!menu) return;
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target) || e.target.closest('.nav-panel a')) menu.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
 })();
