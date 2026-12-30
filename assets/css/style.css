@@ -245,12 +245,19 @@ h1.section-title, h2.section-title {
 .tl-desc { font-size: 20px; color: var(--gray-3); line-height: 1.6; }
 
 /* SKILLS */
-.skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2rem; }
-.skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.stag {
-  font-size: 20px; padding: 4px 10px;
-  background: var(--gray-6); border: var(--border);
-  color: var(--gray-2); border-radius: 2px;
+.skill-list { border-top: var(--border); }
+.skill-row {
+  display: grid; grid-template-columns: 260px minmax(0, 1fr);
+  gap: 0.6rem 2.5rem; padding: 1.5rem 0;
+  border-bottom: var(--border);
+}
+.skill-cat { font-size: 21px; font-weight: 500; line-height: 1.6; color: var(--accent); }
+.skill-items { list-style: none; display: flex; flex-wrap: wrap; }
+.skill-items li { font-size: 20px; line-height: 1.7; color: var(--gray-2); }
+.skill-items li:not(:last-child)::after { content: '/'; content: '/' / ''; margin: 0 0.7rem; color: var(--gray-4); }
+@media (max-width: 760px) {
+  .skill-row { grid-template-columns: 1fr; padding: 1.25rem 0; }
+  .skill-items li { font-size: 19px; }
 }
 
 /* ORGS / LOGOS STRIP */
