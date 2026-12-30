@@ -992,3 +992,6 @@ nav .nav-links { margin-left: auto; }
   .nav-logo { font-size: 14px; }
   .nav-links a, .nav-resume { font-size: 13px; }
 }
+/* highlighted button (Recommendations) */
+.jump-btn--primary { background: var(--accent); border-color: var(--accent); color: var(--white); }
+.jump-btn--primary:hover { background: var(--accent-mid); border-color: var(--accent-mid); }

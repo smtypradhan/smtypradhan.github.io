@@ -145,6 +145,11 @@
     const target = location.hash && document.getElementById(location.hash.slice(1));
     if (target && !movedSinceJump) target.scrollIntoView();
   }
+  // Fonts and images can shift the page after the cards do.
+  window.addEventListener("load", () => {
+    realignToHash();
+    if (document.fonts) document.fonts.ready.then(realignToHash);
+  });
 
   async function appendDataDrivenProjects() {
     const grid = document.querySelector(GRID_SELECTOR);
