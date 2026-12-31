@@ -119,6 +119,14 @@ function renderPage(project) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-G09EB44KW0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<!-- End Google Analytics -->
 <title>${esc(project.title)} — ${esc(SITE_NAME)}</title>
 <meta name="description" content="${esc(project.summary)}">
 ${isDraft ? '<meta name="robots" content="noindex,nofollow">\n' : ""}<link rel="canonical" href="${canonical}">
